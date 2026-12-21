@@ -8,20 +8,19 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 15:50 CT)
+## Where things stand (updated 21 Dec 2026, 16:45 CT)
 
 - **Goal:** the follower arm, holding a stylus, plays Geometry Dash's first level (Stereo Madness)
   on an iPad. Score: % of the level reached.
-- **Working:** taps with the mesh stylus straight down (40/40 single touches, 52 +/- 4 ms);
-  **autoplay**: presses at times computed from the official level file, timed from the camera's
-  view of each attempt's start. First test: the first spike cleared 4/4, the second obstacle 3/4.
-- **Open:** the full answer key (an agent is simulating the cube through the level file to find
-  every press and its safe window); the ship sections; why some of Felix's space-bar presses did
-  not act in the 15:25 session.
-- **Next:** the answer key for the first cube section (to 25.7 s), then autoplay through it.
+- **Milestone (16:30): the arm plays the whole first section by itself** (start to the ship portal
+  at 25.7 s, ~30% of the level): 29 presses computed from the official level file, timed from the
+  camera's view of each attempt's start. **10 of 14 attempts cleared it.**
+  [highlight clip](docs/media/22_first_section_clear.mp4)
+- **Open:** the ship sections (the answer-key agent is on them); the presses around 12.3-13.5 s
+  (held through a landing) are where the other 4 attempts died.
 - **Changes to the plan:** space bar instead of leader-arm teleop; model A (ACT) dropped; agents
-  built perception, learning and the answer key; Felix asked for autoplay from an answer key found
-  on the web (none exists for this level, so it is computed from the level file).
+  built perception, learning and the answer key; Felix asked for play from an answer key (none
+  exists online for this level, so it is computed from the level file and OpenGD's physics).
 - The full plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## 21 Dec 2026
@@ -413,6 +412,41 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   [clip](docs/media/20_autoplay_first_jumps.mp4)
 
   ![autoplay frames](docs/img/21_autoplay_frames.jpg)
+
+### Autoplay through the first section (16:00-16:40)
+- **Start detection, second try.** The first detector (any bright blob in the text band) caught
+  only ~30 of 73 bright events, and false triggers (death flashes, glowing blocks, an advert, a menu
+  title) blocked it for a second at a time. Now a template of the word "ATTEMPT" (cut from a 15:25
+  frame) is matched in every straightened frame: ~0.91 when shown, at most ~0.56 otherwise. Its
+  scroll gives the start: only frames where it has begun moving (it waits a frame or two first),
+  each giving its own estimate at the known speed (179 px/s at 296 px), median, outliers dropped.
+  Start times now agree to ~2 ms. Every ~3rd camera frame catches the screen mid-refresh and scores
+  low; those are skipped.
+- **Interruptions found on the way:** the iPad went to sleep (Auto-Lock set to Never), the free game
+  showed an advert (Airplane Mode stops them; not needed during play), a notification banner sat
+  near the tap spot (Do Not Disturb on).
+- **Calibration again:** cube take-off within -6..+20 ms of intended (5 attempts); offset 0.275 s.
+  The first two hand-made jumps then cleared 9 of 9.
+- **The answer key** (agent; `answer_key.py`, [first-section key](answer_key/section1_v1.json)): the
+  cube simulated through the level file with OpenGD's physics, 29 presses, each at the centre of its
+  safe window (narrowest 125 ms), 1000/1000 survivals with timing noise in simulation. The agent
+  shifted its times +55 ms to match my death readings; but those come a frame or two late (deaths are
+  seen when the explosion grows), and the model's unshifted times for the first two jumps matched
+  the ones that had cleared 9/9 (1.462 vs 1.473 s, 2.969 vs 2.961 s). Used: model + 25 ms.
+- **Result (16:30-16:40, 15 attempts, self-correction on):** 10 of 14 complete attempts cleared the
+  whole first section and crashed in the ship part 30.2-33.4 s in (no key there yet); the 4 others
+  died at 12.8-13.2 s, around the presses held through a landing (two of those while the corrector
+  was trying shifted versions of them; the corrector also wrongly set the full clears aside as
+  missed restarts, now allowed for). Checked on video: the cube clears every obstacle and enters the
+  ship portal at 25.4 s with 29 presses made.
+
+  ![first section](docs/img/23_first_section_frames.jpg)
+
+- `highlight.py` makes clips like [this one](docs/media/22_first_section_clear.mp4): the game
+  straightened from the scene camera, both cameras, the attempt clock and a marker on every press.
+- A bug found in the clip: a dead attempt's remaining presses kept firing until the next start was
+  seen, and one could land in the first fraction of a second of the next attempt. The schedule is now
+  cleared the moment the word "ATTEMPT" appears.
 
 ### Work split (14:10)
 - Felix asked for agents. Two build the software that doesn't need the arm: game perception

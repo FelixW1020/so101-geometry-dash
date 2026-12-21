@@ -48,6 +48,12 @@ from snap import camera_indices  # noqa: E402
 from tap_test import measured_height, poses  # noqa: E402
 
 SMALL = (148, 102)
+MID = (296, 204)               # for finding the word "ATTEMPT"
+WORD = cv2.imread(str(HERE / "assets" / "attempt_word.png"), cv2.IMREAD_GRAYSCALE)  # cut from a 15:25 frame
+WORD_ROWS = (36, 76)           # rows of the 296x204 picture searched for the word
+WORD_X0 = 106.8                # its left edge (px of 296) while it waits at the start (3-digit counter; 2-digit ~119);
+                               # it sits there a frame or two before the level moves
+WORD_V = 0.602 * 296           # its scroll speed, px per second
 TEXT_BAND = (0.25, 0.55)      # rows where the ATTEMPT text runs
 X0 = 0.770                     # right edge of the text when the attempt starts
 V_TEXT = 0.602                 # its scroll speed, screen widths per second (13 attempts on 21 Dec)
@@ -64,12 +70,76 @@ def text_right_edge(g: np.ndarray) -> tuple[int, float]:
     return n, float(np.where(band.sum(0) > 0)[0].max() / W)
 
 
+def find_word(g_mid: np.ndarray) -> tuple[float, float]:
+    """Best match of the word ATTEMPT: (score 0-1, left edge in px of 296). Scores ~0.9 when shown,
+    under ~0.56 otherwise (21 Dec recordings): death flashes and glowing blocks don't look like it."""
+    r = cv2.matchTemplate(g_mid[WORD_ROWS[0]:WORD_ROWS[1]], WORD, cv2.TM_CCOEFF_NORMED)
+    _, mx, _, loc = cv2.minMaxLoc(r)
+    x = float(loc[0])
+    if 0 < loc[0] < r.shape[1] - 1:  # sub-pixel: parabola through the peak and its neighbours
+        a, b, c = r[loc[1], loc[0] - 1], r[loc[1], loc[0]], r[loc[1], loc[0] + 1]
+        den = a - 2 * b + c
+        if den < 0:
+            x += 0.5 * (a - c) / den
+    return float(mx), x
+
+
 def cube_top(g: np.ndarray) -> float:
     """Highest bright pixel in the cube's columns, above the ground line (fraction of height; smaller = higher)."""
     H, W = g.shape
     win = g[int(CUBE_ROWS[0] * H):int(CUBE_ROWS[1] * H), int(CUBE_COLS[0] * W):int(CUBE_COLS[1] * W)] > 150
     rows = np.where(win.sum(1) > 0)[0]
     return float("nan") if not len(rows) else (rows.min() + CUBE_ROWS[0] * H) / H
+
+
+RESPAWN = 0.99  # s from a death to the next attempt's start (12 deaths, 21 Dec 15:25)
+
+
+class Tuner:
+    """Learns the key from its own deaths. After each attempt the death time (next start - start -
+    RESPAWN) says which press failed: the last one before the death, or the next one if the cube
+    had already landed (> 0.55 s after it). That press is tried shifted by +30, -30, +60 ... ms in
+    turn, around the best key so far; a key that gets further (by > 0.15 s) becomes the best."""
+
+    SHIFTS = [0.03, -0.03, 0.06, -0.06, 0.09, -0.09, 0.12, -0.12]
+
+    def __init__(self, presses, log: "Log", path: Path):
+        self.best = [list(p) for p in presses]
+        self.current = [list(p) for p in presses]
+        self.best_death, self.idx, self.k = -1.0, None, -1
+        self.log, self.path = log, path
+
+    def blame(self, t_death: float) -> int:
+        downs = [p[0] for p in self.current]
+        before = [i for i, t in enumerate(downs) if t < t_death - 0.02]
+        if not before:
+            return 0
+        i = before[-1]
+        return i + 1 if t_death - downs[i] > 0.55 else i
+
+    def plausible(self, t_death: float, horizon: float) -> bool:
+        """A missed restart merges two attempts and reads as a long survival. Without more presses
+        than the key has, the cube cannot live long past the key's last press: with the section-1 key
+        (last press 22.3 s) every full clear crashed in the ship section at 30.2-30.8 s (21 Dec 16:30),
+        so the default allowance is 10 s past the last press."""
+        return 0.3 < t_death < horizon
+
+    def update(self, t_death: float):
+        improved = t_death > self.best_death + 0.15
+        if improved:
+            self.best_death, self.best = t_death, [list(p) for p in self.current]
+        i = self.blame(t_death)
+        self.k = 0 if (i != self.idx or improved) else (self.k + 1) % len(self.SHIFTS)
+        self.idx = i
+        self.current = [list(p) for p in self.best]
+        shift = None
+        if i < len(self.current):
+            shift = self.SHIFTS[self.k]
+            self.current[i] = [self.current[i][0] + shift, self.current[i][1] + shift]
+        self.log("tune", death=round(t_death, 3), best=round(self.best_death, 3), blamed=i, shift=shift)
+        self.path.write_text(json.dumps({"best_death_s": self.best_death, "presses": [
+            {"t_down": round(a, 4), "t_up": round(b, 4)} for a, b in self.best]}, indent=1))
+        return [tuple(p) for p in self.current], i, shift
 
 
 class Scheduler(threading.Thread):
@@ -104,6 +174,9 @@ def main() -> None:
     ap.add_argument("--calibrate", type=float, help="instead of a key: one press at this game time in every attempt")
     ap.add_argument("--offset", type=float, default=0.287, help="s: arm delay + screen-to-camera delay")
     ap.add_argument("--attempts", type=int, default=5)
+    ap.add_argument("--tune", action="store_true", help="learn the key from the deaths (needs --key)")
+    ap.add_argument("--horizon", type=float, default=10.0,
+                    help="s the cube can run past the key's last press before a death reading is called a missed restart")
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--hover", type=float, default=1.8)
     ap.add_argument("--press", type=float, default=0.6)
@@ -126,6 +199,8 @@ def main() -> None:
     else:
         presses = [(args.calibrate, args.calibrate + 0.12)]
     hover, press, above = poses(tap, args.hover, args.press, 0.0)
+    if args.tune and not args.key:
+        sys.exit("--tune needs --key")
 
     stamp = time.strftime("%Y%m%d_%H%M%S")
     out = HERE / "runs" / "autoplay" / stamp
@@ -148,6 +223,8 @@ def main() -> None:
         tapper.start()
         sched = Scheduler(tapper, log)
         sched.start()
+        tuner = Tuner(presses, log, out / "key_tuned.json") if args.tune else None
+        t0_prev = None
         print(f"Watching for attempts (logging to {out}). Ctrl-C to stop.", flush=True)
 
         state, seen, track, t0 = "wait", [], [], None
@@ -161,31 +238,48 @@ def main() -> None:
                 continue
             last_frame = f
             tf = cam.times[-1]
-            g = cv2.cvtColor(rectify(f, corners, size=SMALL), cv2.COLOR_BGR2GRAY)
-            n, xr = text_right_edge(g)
-            seen.append(n)
-            # The text's right edge starts at ~0.77 (one digit more, "ATTEMPT 1xx", moves it out ~0.03);
-            # death debris can leave a few bright pixels in the band, so "new" means it was mostly empty.
-            new_text = n > 80 and max(seen[-4:-1] or [0]) < 0.35 * n and 0.70 <= xr <= 0.86
+            g_mid = cv2.cvtColor(rectify(f, corners, size=MID), cv2.COLOR_BGR2GRAY)
+            g = cv2.resize(g_mid, SMALL, interpolation=cv2.INTER_AREA)
+            score, xw = find_word(g_mid)
+            seen.append(score)
+            # A new attempt: the word is there now and was absent for the last 10 frames (~0.33 s).
+            new_text = score >= 0.7 and max(seen[-11:-1] or [0]) < 0.6
             if state == "wait":
                 if new_text:  # (a death burst is also sudden and bright, but nowhere near x 0.77)
-                    state, track = "track", []
+                    sched.set_plan([])
+                    state, track, t_seen = "track", [], tf
                     log("attempt_text", t_frame=tf)
             elif state == "track":
-                if not track:
-                    x_start = xr if not np.isnan(xr) else X0
-                if not np.isnan(xr) and xr < x_start - 0.005:
-                    track.append((tf, xr))
-                if len(track) >= 8:
+                if tf - t_seen > 1.2 and len(track) < 6:  # it never scrolled: a menu title, not an attempt
+                    log("not_text", reason="did not scroll", moving_frames=len(track))
+                    state = "wait"
+                    continue
+                # moving frames only (every ~3rd frame scores low: skipped), and only where the word can be:
+                # left of the previous position by 0-40 px (stray matches elsewhere in the band are dropped)
+                if score >= 0.7 and xw < WORD_X0 - 1.0 and (not track or track[-1][1] - 40 <= xw <= track[-1][1] + 2):
+                    track.append((tf, xw))
+                if len(track) >= 6:
                     tt, xx = np.array(track).T
                     v = np.polyfit(tt, xx, 1)[0]
-                    est = tt + (xx - x_start) / V_TEXT     # each frame's own estimate, at the known speed
+                    est = tt + (xx - WORD_X0) / WORD_V      # each frame's own estimate, at the known speed
+                    inl = np.abs(est - np.median(est)) < 0.015
+                    est = est[inl] if inl.sum() >= 5 else est
                     t0 = float(np.median(est))
-                    if not (-0.75 < v < -0.45) or np.std(est) > 0.02:   # not the text scrolling: start over
+                    if not (-230 < v < -130) or np.std(est) > 0.02:   # not the word scrolling: start over
                         log("not_text", speed=v, spread=float(np.std(est)))
                         state = "wait"
                         continue
                     attempts += 1
+                    t_death = None if t0_prev is None else t0 - t0_prev - RESPAWN
+                    horizon = max(p[1] for p in presses) + args.horizon
+                    if tuner and t_death is not None and not tuner.plausible(t_death, horizon):
+                        log("tune_skip", death=round(t_death, 3), horizon=horizon)
+                        print(f"  previous attempt read {t_death:.2f} s: a restart was missed, not learning from it", flush=True)
+                    elif tuner and t_death is not None:
+                        presses, i_bl, sh = tuner.update(t_death)
+                        print(f"  previous attempt died at {t_death:.2f} s (best {tuner.best_death:.2f} s); "
+                              + (f"trying press {i_bl + 1} shifted {sh * 1000:+.0f} ms" if sh is not None else "past the key's last press"), flush=True)
+                    t0_prev = t0
                     plan = []
                     for i, (td, tu) in enumerate(presses):
                         plan += [(t0 + td - args.offset, True, i), (t0 + tu - args.offset, False, i)]
@@ -198,8 +292,9 @@ def main() -> None:
             elif state == "play":
                 cube.append((tf - t0, cube_top(g)))
                 if new_text:   # next attempt's text: the last one ended
+                    sched.set_plan([])  # its remaining presses must not spill into the new attempt
                     results.append(cube)
-                    state, track = "track", []
+                    state, track, t_seen = "track", [], tf
                     log("attempt_text", t_frame=tf)
         t_end = time.time() + 3.0
         while time.time() < t_end and state == "play":  # keep the last attempt's cube track too
