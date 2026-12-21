@@ -1,12 +1,18 @@
-"""Tap the iPad again and again from the saved hover pose; measure how reliably and how fast.
+"""Tap the iPad with fixed timing and score every tap afterwards from the page's full event log.
 
-    $PY tap_test.py                 # 50 taps
-    $PY tap_test.py --n 20 --hold 0.15
+    $PY tap_test.py                                   # 30 taps, hover 1.5 cm, release ramped over 80 ms
+    $PY tap_test.py --n 50 --hover 0.8 --release-ms 0 # the first test's settings (21 Dec): bounced
 
-For each tap the press goal is written in one step (the motors move at full speed), the script
-waits for the page to report the touch, holds, writes the hover goal and waits for the release.
-Delay = touch time on the Mac's clock (from the page's clock sync, good to a few ms) minus the
-moment the command was written. Results go to runs/tap_test_<time>.json.
+Each tap: write the press goal in one step (full motor speed), hold `--hold` seconds, lift back to
+hover (in one step, or ramped over `--release-ms`), pause 0.45-0.75 s. Hover and press heights are
+measured from the first-touch height found by tap_setup.py, along the same straight line.
+
+Scoring (analyze()): for each command, the delay to the first touch (page time on the Mac's clock),
+how many separate touches it made (bounces after lift-off count; in the game each one is a jump
+input), and how long the first touch lasted. Results: runs/tap_test_<time>.json.
+
+First test, 21 Dec (hover 0.8 cm, press 0.25 cm, step release): 50/50 registered, ~80 ms command
+to touch, but 2-4 touches per tap: the arm rings after the lift-off step and the stylus re-touches.
 """
 
 from __future__ import annotations
@@ -14,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import statistics as st
 import sys
 import time
 from pathlib import Path
@@ -27,67 +34,111 @@ import page  # noqa: E402
 from arm import Arm, load_rig  # noqa: E402
 
 
+def poses(tap: dict, hover_cm: float, press_cm: float) -> tuple[dict, dict]:
+    h = tap["h_touch"]
+    hover = kin.solve(tap["fwd"], tap["left"], h + hover_cm, tap["pitch"])
+    press = kin.solve(tap["fwd"], tap["left"], h - press_cm, tap["pitch"], seed=hover[1:])
+    if hover is None or press is None:
+        sys.exit("hover or press pose out of reach for these heights")
+    return kin.to_raw([*hover, tap["roll"]], kin.ARM), kin.to_raw([*press, tap["roll"]], kin.ARM)
+
+
+def analyze(rows: list[dict], log_start: int) -> dict:
+    lines = (page.LOG.read_text()[log_start:]).splitlines()
+    events = []
+    for l in lines:
+        if not l.strip():
+            continue
+        e = json.loads(l)
+        if e.get("type") not in ("down", "up", "cancel"):
+            continue
+        e["recv"] /= 1000.0
+        e["t"] = e["t_mac"] / 1000.0 if e.get("t_mac") else e["recv"]
+        events.append(e)
+    events.sort(key=lambda e: e["t"])
+    out = []
+    for i, r in enumerate(rows):
+        end = rows[i + 1]["t_cmd"] if i + 1 < len(rows) else r["t_rel"] + 1.0
+        mine = [e for e in events if r["t_cmd"] - 0.03 <= e["t"] < end - 0.03]
+        downs = [e for e in mine if e["type"] == "down"]
+        first = downs[0] if downs else None
+        up_after = [e for e in mine if e["type"] in ("up", "cancel") and first and e["t"] >= first["t"]]
+        out.append({"delay_ms": None if not first else 1000 * (first["t"] - r["t_cmd"]),
+                    "recv_delay_ms": None if not first else 1000 * (first["recv"] - r["t_cmd"]),
+                    "touches": len(downs),
+                    "first_len_ms": None if not up_after else 1000 * (up_after[0]["t"] - first["t"]),
+                    "lift_ms": None if not up_after else 1000 * (up_after[0]["t"] - r["t_rel"])})
+    ok = [o for o in out if o["delay_ms"] is not None]
+    d = sorted(o["delay_ms"] for o in ok)
+    q = lambda xs, p: xs[int(p * (len(xs) - 1))]
+    n = [o["touches"] for o in out]
+    summary = {"taps": len(out), "registered": len(ok), "single_touch": n.count(1),
+               "touch_counts": {k: n.count(k) for k in sorted(set(n))}}
+    if d:
+        summary.update({"delay_median_ms": st.median(d), "delay_p10_ms": q(d, .1), "delay_p90_ms": q(d, .9),
+                        "delay_std_ms": st.pstdev(d)})
+    lifts = [o["lift_ms"] for o in ok if o["lift_ms"] is not None]
+    if lifts:
+        summary["lift_median_ms"] = st.median(lifts)
+    return {"summary": summary, "per_tap": out}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--n", type=int, default=50)
-    ap.add_argument("--hold", type=float, default=0.08, help="seconds to stay down after the touch registers")
-    ap.add_argument("--timeout", type=float, default=0.6)
+    ap.add_argument("--n", type=int, default=30)
+    ap.add_argument("--hover", type=float, default=1.5, help="cm above first touch")
+    ap.add_argument("--press", type=float, default=0.25, help="cm past first touch")
+    ap.add_argument("--hold", type=float, default=0.12, help="seconds the press goal is held")
+    ap.add_argument("--release-ms", type=float, default=80, help="ramp the lift-off over this long (0 = one step)")
     args = ap.parse_args()
 
-    tap = load_rig().get("tap")
+    rig = load_rig()
+    tap = rig.get("tap")
     if not tap:
         sys.exit("No tap poses in rig.json: run tap_setup.py first.")
-    hover = kin.to_raw(tap["hover_deg"], kin.ARM)
-    press = kin.to_raw(tap["press_deg"], kin.ARM)
+    hover, press = poses(tap, args.hover, args.press)
     page.set_mode("tap")
     arm = Arm()
-    events = page.Events()
     rows = []
+    log_start = page.LOG.stat().st_size
     try:
         arm.start()
-        arm.move_raw(hover, "to hover")
-        time.sleep(0.5)
-        events.poll()
+        arm.check_heat()
+        arm.move_raw(hover, "to hover", speed=150)
+        time.sleep(0.8)
+        steps = max(1, int(round(args.release_ms / 20)))
         for i in range(args.n):
             arm.goal.update(press)
             t_cmd = time.time()
             arm.bus.sync_write("Goal_Position", arm.goal, normalize=False)
-            down = events.wait(("down",), args.timeout)
-            if down:
-                time.sleep(args.hold)
-            arm.goal.update(hover)
+            time.sleep(args.hold)
             t_rel = time.time()
-            arm.bus.sync_write("Goal_Position", arm.goal, normalize=False)
-            up = events.wait(("up", "cancel"), args.timeout) if down else None
-            extra = [e for e in events.poll() if e.get("type") == "down"]
-            row = {"i": i, "t_cmd": t_cmd, "t_rel": t_rel,
-                   "down": None if not down else (down.get("t_mac") or down["recv"]),
-                   "down_recv": None if not down else down["recv"],
-                   "up": None if not up else (up.get("t_mac") or up["recv"]), "extra_downs": len(extra),
-                   "kind": None if not down else down.get("kind")}
-            rows.append(row)
-            lat = "MISSED" if not down else f"{1000 * (row['down'] - t_cmd):5.0f} ms"
-            rel = "" if not up else f"  release {1000 * (row['up'] - t_rel):4.0f} ms"
-            print(f"tap {i + 1:2d}: touch {lat}{rel}" + (f"  +{len(extra)} extra touches" if extra else ""))
-            time.sleep(random.uniform(0.25, 0.5))
+            for k in range(1, steps + 1):  # ramp back to hover
+                s = k / steps
+                arm.goal.update({j: round(press[j] + (hover[j] - press[j]) * s) for j in kin.ARM})
+                arm.bus.sync_write("Goal_Position", arm.goal, normalize=False)
+                if k < steps:
+                    time.sleep(0.02)
+            rows.append({"i": i, "t_cmd": t_cmd, "t_rel": t_rel})
+            if i % 10 == 9:
+                arm.check_heat()
+            time.sleep(random.uniform(0.45, 0.75))
     except KeyboardInterrupt:
         print("\nStopped.")
     finally:
         arm.goal.update(hover)
         arm.bus.sync_write("Goal_Position", arm.goal, normalize=False, num_retry=3)
         arm.bus.disconnect(disable_torque=False)
-
-    ok = [r for r in rows if r["down"]]
-    lat = np.array([r["down"] - r["t_cmd"] for r in ok]) * 1000
-    rel = np.array([r["up"] - r["t_rel"] for r in ok if r["up"]]) * 1000
-    print(f"\n{len(ok)} of {len(rows)} taps registered; {sum(r['extra_downs'] for r in rows)} extra touches")
-    if len(lat):
-        print(f"command to touch: median {np.median(lat):.0f} ms, 10-90% {np.percentile(lat, 10):.0f}-{np.percentile(lat, 90):.0f}, "
-              f"max {lat.max():.0f}; spread (std) {lat.std():.0f} ms")
-    if len(rel):
-        print(f"release command to lift-off: median {np.median(rel):.0f} ms, max {rel.max():.0f}")
+    time.sleep(1.0)
+    res = analyze(rows, log_start)
+    s = res["summary"]
+    print(f"hover {args.hover} cm, press {args.press} cm, hold {args.hold} s, release ramp {args.release_ms:.0f} ms")
+    print(f"{s['registered']} of {s['taps']} taps registered; single touch {s['single_touch']}; touches per tap {s['touch_counts']}")
+    if "delay_median_ms" in s:
+        print(f"command to touch: median {s['delay_median_ms']:.0f} ms, 10-90% {s['delay_p10_ms']:.0f}-{s['delay_p90_ms']:.0f}, "
+              f"std {s['delay_std_ms']:.0f}; lift-off {s.get('lift_median_ms', float('nan')):.0f} ms after release")
     out = HERE / "runs" / f"tap_test_{time.strftime('%H%M%S')}.json"
-    out.write_text(json.dumps({"args": vars(args), "tap": load_rig().get("tap"), "rows": rows}, indent=1))
+    out.write_text(json.dumps({"args": vars(args), "tap": tap, "rows": rows, **res}, indent=1))
     print(f"Saved {out}")
 
 

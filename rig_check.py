@@ -73,7 +73,7 @@ def find_markers(img: np.ndarray) -> dict[str, dict]:
     in the order TL, TR, BR, BL with similar-sized markers (largest total area wins)."""
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    vivid = (s > 100) & (v > 190)
+    vivid = (s > 60) & (v > 110)
     cands: dict[str, list] = {}
     for key, (name, ranges) in COLOURS.items():
         m = np.zeros(h.shape, bool)
@@ -100,6 +100,9 @@ def find_markers(img: np.ndarray) -> dict[str, dict]:
         areas = np.array([b["area"] for b in combo], float)
         if areas.max() / areas.min() > 5:
             continue
+        lens = np.linalg.norm(edges, axis=1)  # top, right, bottom, left (in screen terms)
+        if max(lens[0], lens[2]) / min(lens[0], lens[2]) > 1.4 or max(lens[1], lens[3]) / min(lens[1], lens[3]) > 1.4:
+            continue  # a screen seen from ~38 deg: opposite edges stay within ~1.2x of each other
         quad = 0.5 * abs(np.sum(c[:, 0] * np.roll(c[:, 1], -1) - np.roll(c[:, 0], -1) * c[:, 1]))
         if not 0.003 < areas.mean() / max(quad, 1) < 0.2:
             continue

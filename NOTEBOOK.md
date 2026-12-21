@@ -8,20 +8,20 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 11:50 CT)
+## Where things stand (updated 21 Dec 2026, 12:20 CT)
 
 - **Goal:** the follower arm, holding an Apple Pencil, plays Geometry Dash's first level (Stereo
   Madness) on an iPad, using only its two cameras (the hand-video project's scene camera facing
   the arm and the wrist camera), learned from teleoperated play. Score: % of the level reached.
-- **Built:** test page + server for the iPad (`tap_page/`), arm control (`arm.py`, `kin.py`),
-  screen finder (`rig_check.py`), tap setup and tap test (`tap_setup.py`, `tap_test.py`),
-  pictures and clips for this write-up (`doc.py`).
-- **Working:** both arms healthy; the iPad page reports every touch to the Mac with a clock
-  synced to ~15 ms round trip; full screen at 1180x820 points.
-- **Now:** getting the Pencil held firmly. Two grips failed (below). The wrist is back at its
-  resting roll, where the jaws open sideways; next the Pencil stands upright between them.
-- **Next:** find the screen from the test page's corners, lower the Pencil until the page reports
-  a touch, then 50 timed taps.
+- **Working:** screen found from the test page (`rig_check.py`); the Pencil held along the jaws,
+  writing tip ~10 cm past the fingertips, gripper pointing 65 deg down; first touch found and the
+  tap spot hit to 0.1 cm (`tap_setup.py`); taps register every time; ~80 ms from command to
+  touch when the stylus hovers 0.8 cm above the glass.
+- **Problems open:** (1) the Pencil creeps back into the jaws under pressing (~4 mm over ~110 taps),
+  so it needs a solid stop behind it; (2) a one-step lift-off makes the arm ring and re-touch
+  (2-4 touches per tap); a ramped lift-off cures that.
+- **Next:** fix the mount, then re-run tap setup and the tap test (target: single clean touches,
+  steady delay, no drift); then the progress-bar reader and the teleop recorder.
 - The full plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## 21 Dec 2026
@@ -134,10 +134,86 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   index and blurred a whole band). `doc.py` now maps the boxes into 4:3 pictures and clamps them;
   every picture is looked at before it is committed.
 
+### Third grip: upright between sideways jaws (11:51) - held
+- With the wrist back at +16 deg the jaws close sideways on an upright Pencil: contact at raw 1319,
+  held 45 units past it. The gripper ran at 16% load and crept up to 45 C over half an hour, so the
+  squeeze was cut to 30 units (10% load).
+
+  ![upright pencil](docs/img/09_pencil_crosswise.jpg)
+
+### Finding the screen on the real iPad (11:53)
+- **First run:** the yellow corner was not found. The bright screen is overexposed in the scene
+  camera, so the corner colours wash out (saturation 31-37 for blue and green, 86 for yellow,
+  against my threshold of 100).
+- **Looser colour limits** found all four, but one run took a green blob on a tray for a corner (a
+  lopsided outline: top edge 509 px against a bottom edge of 286), and that run's corners were saved.
+- **Fix:** a screen seen from ~38 deg keeps opposite edges within ~1.2x of each other, so outlines
+  beyond 1.4x are rejected. Three runs then agreed within 2 px; saved. The screen is ~184 px wide
+  in 640x480 terms, spans 11-27 cm in front of the arm's turning axis, little glare (99th percentile
+  35 of 255 on the black page). The page's corner colours are now darker (applies after a reload).
+
+  ![screen found](docs/img/12_screen_found.jpg)
+
+### Finding the glass: the probe saga
+- **Probe 1** (gripper level): lowered straight down until the arm could go no lower at that pitch
+  (tip point 7.7 cm). The Pencil touched right at the bottom, but the loop had already stopped and
+  the report arrived ~0.1 s later. Read from the log afterwards: the tip landed 1.5 cm behind the
+  tip point and ~7 cm below it. **Fix:** wait 0.6 s for late reports.
+- **Reach:** with the Pencil hanging straight, no spot in the strip nearest the arm is reachable;
+  with the gripper tilted 45 deg, all are.
+- **Probe 2 (the tilt):** I tilted the gripper with an ordinary joint move. Part-way, the gripper
+  dipped and pushed the Pencil into the glass (the screen flashes white in the clip). My script
+  threw the touch report away as "before the descent", and the Pencil slid and turned in the jaws
+  ([clip](docs/media/08_tilt_slip.mp4)). Felix saw it: "it's slanted", then "it slipped".
+- **Two false "pressing on something" stops** came next: the baseline was taken before the arm had
+  settled, and then the arm trails a moving goal by 0.3-0.5 cm at 1.2 cm/s, so "measured lags
+  commanded" means nothing during motion. **Fix:** a push is now "the measured height stops
+  falling while the goal keeps falling" (twice in a row). With that, the probe went all the way
+  to the safety floor with no touch, confirming the Pencil had slipped.
+
+### New mount: the Pencil along the jaws (12:09)
+- Felix laid the Pencil along the jaws, writing tip out ~10 cm past the fingertips, taped where
+  the jaws hold it; the jaws closed on it with the light squeeze.
+- **Every approach is now a straight line** (`Arm.line_to`): position and tilt change together in
+  small steps, and the whole path is solved before anything moves, so a stylus cannot be swung
+  into the glass again.
+- Probe at 65 deg worked first time: the tip lands 2.7 cm ahead of the tip point and ~9.5 cm below.
+- Tap setup then missed the ring by 2.9 and 1.0 cm and aborted on a stale report (the Pencil
+  chatters as it lifts off). **Fixes:** flush reports before each approach; turn the offset with
+  the arm's heading. Next run: 1.6, 0.6, 0.1 cm. Saved.
+
+  ![pencil along the jaws](docs/img/11_pencil_along_jaws.jpg)
+
+### Tap tests
+![tap tests](docs/img/10_tap_tests.png)
+- **Test 1** (hover 0.8 cm, press 0.25 cm past first touch, one-step lift-off, 50 taps): every tap
+  registered, ~80 ms from command to touch on the page's clock (~113 ms until the Mac hears it),
+  but 48 of 50 taps made 2-5 touches ([clip](docs/media/13_tap_test1.mp4)).
+- **My first scoring was wrong:** it reported touches 370 ms *before* the commands. Leftover
+  bounce reports from one tap were being matched to the next. Taps are now scored afterwards from
+  the full event log (`tap_test.analyze`, `analyze_taps.py`).
+- **Where the extra touches come from:** after the lift-off, re-touching every 70-100 ms. The arm
+  rings after the sudden lift-off step, and 8 mm of clearance is not enough.
+- **Test 2** (hover 1.5 cm, lift-off ramped over 80 ms): 26 clean single touches, 4 misses,
+  ~195 ms (the press now needs longer than the 120 ms hold), spread only 4 ms.
+- **Test 3** (hover 0.8 cm, ramped, hold 150 ms): the delay drifted from 73 to 200+ ms in 30 taps.
+- **Diagnosis:** a slow touch-down found the first touch at 8.33 cm, against 8.73 cm before the
+  tests, and 1 cm from where it was: the Pencil had crept ~4 mm back into the jaws and turned a
+  little. Test 1 did not drift because its lift-off came almost at once after each touch; in test 3
+  the Pencil pushed on the glass ~75 ms per tap. The game's flying sections need long holds, so
+  the mount needs a solid stop behind the Pencil, not more squeeze.
+
+### Other events
+- **12:04, the Dell dock dropped every device** for a few seconds; all came back with new USB IDs.
+  The arm kept holding its pose (its motors run on their own 12 V supply). Cause unknown.
+- **My bug, an unannounced move:** `Arm.start()` treated "shoulder below -70 deg" as the folded rest
+  pose and unfolded the arm. The tapping pose has the shoulder at -77 deg, so a command I had
+  announced as a slow touch-down first raised the arm into a different pose. No touch was reported
+  during it. **Fix:** folded now means shoulder below -90, elbow above 80 and wrist below -70 deg (the
+  real rest pose is -101, +92, -98).
+
 ## Not yet verified
-- That the Apple Pencil registers when held by the gripper with no hand on it (expected: yes, it is
-  an active stylus).
 - What the Pencil does after a few idle minutes (it may sleep and miss or delay the first touch).
-- That `rig_check.py` finds the real page's corners (colours as this camera sees them).
 - OpenCV's frame rate for the scene camera at 1280x720.
-- The tap delay and its spread, which decide whether the timing can work at all.
+- Whether a solid stop behind the Pencil removes the creep (then: steady delay, no drift).
+- How the 80 ms command-to-touch delay combines with the cameras' own delay in the closed loop.

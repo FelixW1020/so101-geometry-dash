@@ -108,9 +108,15 @@ class Arm:
         self.bus.sync_write("Goal_Position", self.goal, normalize=False, num_retry=3)
         if not all(v == 1 for v in on.values()):
             self.bus.enable_torque(num_retry=3)
-        d = to_deg(self.goal)
-        if d[1] < -70:  # folded at rest: come up before reaching out
+        if self.folded():  # at rest: come up before reaching out
             self.move_joints({"shoulder_lift": UNFOLD[0], "elbow_flex": UNFOLD[1], "wrist_flex": UNFOLD[2]}, "unfolding")
+
+    def folded(self) -> bool:
+        """At the folded rest pose (lift -101, elbow +92, wrist -98 deg). The tapping poses also have
+        the shoulder below -70 deg (-77 at the first tap spot), so the shoulder alone is not enough:
+        on 21 Dec a `lift < -70` test 'unfolded' the arm from its tapping pose."""
+        d = to_deg(self.goal)
+        return d[1] < -90 and d[2] > 80 and d[3] < -70
 
     # -- moving
     def move_raw(self, target: dict[str, int], label: str = "", speed: float = SPEED, min_time: float = 0.8) -> None:
@@ -150,13 +156,55 @@ class Arm:
         self.move_joints(q, label or f"tip to {fwd:.1f}, {left:.1f}, {height:.1f}", speed)
         return np.array([*q4, roll])
 
+    def tip_now(self) -> tuple[float, float, float, float]:
+        """Where the arm is aiming the tip (its goals, not where it sagged to): fwd, left, height, pitch."""
+        d = to_deg(self.goal)
+        (r, z, pitch), xyz, _ = fk(d[:5])
+        return float(xyz[0] - kin.PAN_X), float(xyz[1]), float(z - TABLE_Z), float(pitch)
+
+    def line_to(self, fwd: float, left: float, height: float, pitch: float, roll: float | None = None,
+                step_cm: float = 0.2, step_deg: float = 1.0, rate: float = 25.0, label: str = "") -> np.ndarray:
+        """Move the tip along a straight line while turning the pitch evenly (unlike a joint move,
+        which can swing the tip, and anything it holds, well off the line). The whole path is
+        solved first; if any step is out of reach nothing moves."""
+        f0, l0, h0, p0 = self.tip_now()
+        r0 = float(to_deg(self.goal)[4]) if roll is None else roll
+        n = int(max(1, np.ceil(max(np.linalg.norm([fwd - f0, left - l0, height - h0]) / step_cm,
+                                   abs(pitch - p0) / step_deg))))
+        path, seed = [], None
+        for k in range(1, n + 1):
+            s = k / n
+            q4 = solve(f0 + (fwd - f0) * s, l0 + (left - l0) * s, h0 + (height - h0) * s, p0 + (pitch - p0) * s, seed=seed)
+            if q4 is None:
+                raise RuntimeError(f"line move ({label}) refused: step {k}/{n} is out of reach")
+            seed = q4[1:]
+            path.append(to_raw([*q4, r0], ARM))
+        t0 = time.perf_counter()
+        for k, g in enumerate(path, 1):
+            self.goal.update(g)
+            try:
+                self.bus.sync_write("Goal_Position", self.goal, normalize=False)
+            except Exception:  # noqa: BLE001
+                pass
+            if k % 10 == 0:
+                now = self.raw()
+                behind = {j: now[j] - self.goal[j] for j in ARM if abs(now[j] - self.goal[j]) > BEHIND}
+                if behind:
+                    self.goal = now
+                    self.bus.sync_write("Goal_Position", now, normalize=False, num_retry=3)
+                    raise RuntimeError(f"stopped ({label}): joint fell behind by {behind} raw units. Is something in the way?")
+            time.sleep(max(0.0, t0 + k / rate - time.perf_counter()))
+        time.sleep(0.3)
+        return np.array([*to_deg(self.goal)[:5]])
+
     def gripper_to(self, raw: int, speed: float = 150) -> None:
         lo, hi = CALIB["gripper"]["range_min"], CALIB["gripper"]["range_max"]
         self.move_raw({"gripper": int(min(hi - 30, max(lo + 10, raw)))}, "gripper", speed=speed, min_time=0.4)
 
-    def grip_until_contact(self, squeeze: int = 45) -> tuple[int, int]:
+    def grip_until_contact(self, squeeze: int = 30) -> tuple[int, int]:
         """Close in small steps until the jaws stop short of their goal (they met the stylus),
-        then hold `squeeze` raw units (~4 deg) past that point. Returns (contact, hold) raw."""
+        then hold `squeeze` raw units (~2.6 deg) past that point. Returns (contact, hold) raw.
+        (45 units held an Apple Pencil at 16% load but warmed the motor ~1 C every few minutes.)"""
         lo = CALIB["gripper"]["range_min"]
         g = self.goal["gripper"]
         lagging = 0
@@ -176,8 +224,7 @@ class Arm:
         raise RuntimeError("the jaws closed all the way without meeting anything: no stylus between them?")
 
     def park(self) -> None:
-        d = to_deg(self.goal)
-        if d[1] > -70:
+        if not self.folded():
             self.move_tip(16.0, 0.0, 14.0, 70.0, label="to the turning pose")
             self.move_joints({"shoulder_pan": 0.0, "shoulder_lift": UNFOLD[0], "elbow_flex": UNFOLD[1], "wrist_flex": UNFOLD[2]}, "folding")
         P.park(self.bus, hold=False)
