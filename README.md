@@ -1,88 +1,119 @@
 # SO-101 plays Geometry Dash
 
-A low-cost SO-101 arm holds an Apple Pencil and plays Geometry Dash's first level (Stereo
-Madness) on an iPad. It sees the game only through its two cameras, and it learns from
-teleoperated play. The score is the % of the level reached. Jump windows in this game are about
-50 to 100 ms, so the real question is whether a cheap arm with a camera-to-touch delay of a few
-hundred milliseconds can be taught to time them.
+A low-cost SO-101 arm holds a stylus and plays Geometry Dash's first level (Stereo Madness) on an
+iPad. **Best so far: 78% of the level, autonomously** (21 Dec 2026): the first cube section in 10 of
+14 attempts, the first ship section in every full-level attempt, and most of the second cube
+section. It presses at times computed from the official level file and a simulation of the game's
+physics, and times them from what its camera sees.
 
-- How it got here, including what failed: [NOTEBOOK.md](NOTEBOOK.md)
-- The plan: [docs/PLAN.md](docs/PLAN.md)
+[![best run](docs/img/23_first_section_frames.jpg)](docs/media/24_best_run_78pct.mp4)
 
-![iPad in front of the arm](docs/img/02_ipad.jpg)
+- **Videos:** [best run, 78%](docs/media/24_best_run_78pct.mp4) ·
+  [first section cleared](docs/media/22_first_section_clear.mp4) ·
+  [first autonomous jumps](docs/media/20_autoplay_first_jumps.mp4) ·
+  [the tap, tuned](docs/media/15_tap_test_B.mp4)
+- **How it got here, including everything that failed:** [NOTEBOOK.md](NOTEBOOK.md)
+- **The first plan** (learning from teleoperated play; later changed): [docs/PLAN.md](docs/PLAN.md)
+
+![progress](docs/img/25_progress.png)
+
+## How it works
+
+1. **The tap.** The arm holds a passive mesh-tip stylus straight down (85 deg) over a spot near the
+   screen's bottom-right corner. A press eases the stylus 6 mm past first touch over 80 ms; it
+   waits ~8.5 mm above the glass, out of the touch sensor's range (closer, a passive stylus fades
+   within minutes). 40 of 40 test taps registered as single touches, 52 +/- 4 ms after the command.
+2. **The answer key** ([answer_key/](answer_key/)). No list of press times exists for this level, so
+   it is computed: the official level file (every spike, block and portal, from
+   [gmdkit](https://github.com/UHDanke/gmdkit)) and the player physics of
+   [OpenGD](https://github.com/Open-GD/OpenGD) (an open-source re-implementation) go into a
+   simulator, which searches for presses that survive and puts each at the centre of its safe
+   window. 95 presses cover the level: taps for the cube, timed holds for the ship.
+3. **Timing from the camera.** After every death the game restarts and shows "ATTEMPT N", which then
+   scrolls left with the level at a constant speed. The scene camera finds the word by template
+   matching in the straightened screen and fits its motion: the attempt's start to ~2 ms. Each
+   press is commanded at start + key time - 0.275 s (the arm's delay plus the screen-to-camera
+   delay, measured in the game by watching when the cube leaves the ground), each release 40 ms
+   later than that (the stylus leaves the glass faster than it lands).
+4. **Self-correction** (`--tune`): the death time (next start - 0.99 s respawn) says which press
+   failed; it is tried 30, 60, 90 ms earlier and later in turn until the cube gets further.
 
 ## Hardware
 
-- SO-101 follower (12 V) and leader (5 V). Ports and IDs are in `~/so101/config.sh`.
-- **Scene camera:** Orbbec Astra Pro, about 58 cm up and 78 cm in front of the arm, looking down
-  ~38 deg (the hand-video project's placement, unchanged).
-- **Wrist camera:** USB2.0_CAM1 on the gripper.
-- An 11-inch iPad (1180x820 points) lying flat in front of the arm, in landscape. The game's top
-  edge faces the camera. Auto-Lock is off, brightness fixed and Rotation Lock on.
-- Apple Pencil held along the jaws, writing tip ~9 cm past the fingertips, with tape wrapped round
-  the jaws and the Pencil together so a press cannot push it back. The jaws open sideways at wrist
-  roll +16 deg; the gripper points 65 deg down for tapping.
+- SO-101 follower (12 V). Ports are in `~/so101/config.sh`. The leader arm is not needed.
+- **Scene camera:** Orbbec Astra Pro, ~58 cm up and ~78 cm in front of the arm, looking down ~38
+  deg; read at 1280x720, 30 fps through OpenCV. It sees everything ~0.24 s late.
+- **Wrist camera:** USB2.0_CAM1 on the gripper (its 1280x720 mode is the full view).
+- **iPad** (11-inch, 1180x820 points) flat in front of the arm, landscape, the game's top edge
+  toward the camera. **For play:** Auto-Lock Never, Airplane Mode (the free game shows adverts
+  otherwise), Do Not Disturb (no banners over the tap spot).
+- **Stylus:** passive mesh tip, clamped in the jaws (40 raw units past contact) and taped. (An
+  Apple Pencil also works, with timing as steady as 3 ms, but it ran flat after ~2 h and then
+  stopped registering; see the notebook.)
 
 ## Safety
 
-- Every arm command moves slowly (about 25 deg/s). A move stops if a joint falls behind its goal.
-- The arm keeps holding after each command; `arm.py park` folds it and releases the motors.
-  Take the Pencil out first.
-- The motors cut out at 70 C and would drop the arm. `arm.py status` prints temperatures, and
-  long runs stop at 62 C. Keep the wrist near its resting roll: twisting it ~90 deg strains the
-  cables and heats the roll motor (see the notebook).
+- Every move is announced before it runs, moves slowly, and stops if a joint falls behind its goal.
+  Straight-line moves are solved in full before anything moves.
+- **Touch-downs have a hard floor** 6 mm below the last measured first touch (a re-mount:
+  `--new-mount --max-drop`), a load stop for gross pushes, and lift clear after any stop. (Added
+  after a touch-down with a dead Pencil went 4.5 cm past the glass and bent it.)
+- Tap tests stop after 3 taps in a row with no touch. Tap poses older than the last stylus
+  measurement are refused.
+- Motors cut out at 70 C and would drop the arm; runs stop at 62 C. `arm.py status` prints them.
+- `arm.py freedrive` (8 s countdown, hold the arm: it drops) and `arm.py hold` (back on where it
+  is). Feetech servos switch their torque on when sent a goal, so gripper commands write the
+  gripper's goal only.
 
-## Steps (as built so far)
+## Running it
 
-Run everything from this folder after `source ~/so101/config.sh` (that sets `$PY`).
+Everything from this folder after `source ~/so101/config.sh` (which sets `$PY`).
 
-1. **Test page server** (keep it running):
-   `node tap_page/server.js 8765 runs/tap_events.jsonl`
-2. **On the iPad**, open `http://<this Mac's address>:8765/` in Safari and tap "Tap for full
-   screen". `ipconfig getifaddr en0` prints the Mac's address. The page shows four coloured
-   corners, flashes white while touched, and reports every touch to the Mac.
-3. **Hand over the Pencil:**
-   - `$PY arm.py handoff` holds the gripper out, level and open (or `$PY arm.py release` opens
-     the jaws wherever the arm is).
-   - Lay the Pencil along the jaws, writing tip out, and hold it there.
-   - `$PY arm.py grip` closes slowly until the jaws meet it and holds 30 raw units (~2.6 deg)
-     past contact; `$PY arm.py squeeze 40` holds a little tighter.
-   - Wrap tape round the jaws and the Pencil together. Tape on the Pencil alone, or a tighter
-     squeeze, does not stop it creeping back under repeated presses (see the notebook).
-4. **Find the screen:** `$PY rig_check.py --save` reports the screen's size in the picture, glare
-   and full-screen state, and stores its corners.
-5. **Find the glass:** `$PY tap_setup.py --pitch 65 --probe --lift 2` lifts 2 cm, then lowers the
-   Pencil straight down until the page reports a touch (where the tip lands relative to the
-   gripper). `$PY tap_setup.py --pitch 65` then aims at the ring, corrects sideways onto it, and
-   saves hover and press poses.
-6. **Tap test:** `$PY tap_test.py --n 50 --hover 0.8 --press 0.4 --press-ms 60 --release-ms 80
-   --settle 0.6 --settle-ms 100` (setting B) taps 50 times and reports how many registered, how
-   many were one single touch, the command-to-touch delay and its spread, and where the arm
-   really waited before each press. Setting B gave 50 of 50 single touches at 56 ms +/- 3 ms.
-   The press is eased onto the glass (a full-speed hit bounces), and every lift goes past hover
-   and comes back down to it (gear friction leaves the arm low when it comes up to a pose).
+1. **Test page** (for calibration and tap tests): `node tap_page/server.js 8765
+   runs/tap_events.jsonl`; on the iPad open `http://<Mac's address>:8765/` (`ipconfig getifaddr
+   en0`) in Safari, tap "Tap for full screen".
+2. **Screen calibration:** `$PY rig_check.py --save` (the page shows five ArUco tags; corners to
+   ~0.5 px; reports how far the iPad moved since the last save).
+3. **Stylus:** `$PY arm.py release`, put it in, `$PY arm.py grip`, `$PY arm.py squeeze 40`, tape.
+4. **Touch height and aim:** `$PY tap_setup.py --pitch 85 --probe --new-mount --max-drop 3`
+   (start ~2 cm above the expected touch), then `$PY tap_setup.py --pitch 85` (aims at the ring,
+   saves hover and press poses).
+5. **Tap check:** `$PY tap_test.py --n 20 --hold 0.15 --hover 1.8 --press 0.6 --press-ms 80
+   --release-ms 80 --settle 0`.
+6. **Switch the iPad to Geometry Dash** (Airplane Mode, Do Not Disturb), start Stereo Madness, hands
+   off.
+7. **Calibrate the timing in the game:** `$PY autoplay.py --calibrate 1.0 --attempts 6` (prints the
+   offset to use).
+8. **Play:** `$PY autoplay.py --key answer_key/full_v1_cube2_minus30.json --offset 0.275
+   --attempts 8 --record [--tune]`.
+9. **Clip:** `$PY highlight.py runs/autoplay/<stamp> --attempt N --wrist runs/rec/<wrist>.mp4
+   --name NAME --caption "..."`.
 
-Still to build (see the plan): the progress-bar reader, the teleop recorder, training and the
-policy runner.
+Playing by hand through the arm: `$PY play.py --hover 1.8 --press 0.6 --min-hold 0.1` (hold space
+to press; records both cameras and every key for learning).
 
 ## Files
 
-- `arm.py`: arm commands (status, handoff, free, grip, squeeze, release, tip, park) and the `Arm` class.
-- `kin.py`: SO-101 kinematics from the URDF (copied from the hand-video project's `point.py`).
-- `rig_check.py`: finds the iPad screen in the scene picture from the page's corners.
-- `tap_setup.py`, `tap_test.py`: find the glass; time the taps.
-- `page.py`: switches the test page's display and reads its touch reports.
-- `tap_page/`: the test page and its server.
-- `snap.py`: one picture from each camera, found by name (macOS renumbers cameras).
-- `doc.py`: pictures and clips for this write-up. Shipping-box barcodes are blurred, wrist views
-  that face the room are blurred, and `--wrist-blur X0,Y0,X1,Y1` pixelates a box of the wrist view
-  (Safari's tab titles, a box's barcode).
-- `rig.json`: measured setup (handoff pose, grip, screen corners, tap poses).
-- `docs/data/`: results of the tap tests in the notebook.
-- `runs/`: snapshots, recordings and logs (not in git).
+- `autoplay.py`: plays from an answer key; finds each attempt's start; calibration; self-correction.
+- `answer_key.py`, `answer_key/`: the level file, the simulator and search, the keys
+  (`stereo_madness_v2.json` full level in model time; `full_v1*.json` in the robot's time base),
+  section plots ([ship 1](answer_key/section2_ship.png)), README.
+- `play.py`: the space-bar player and recorder (the arm's press motion lives here: `Tapper`).
+- `highlight.py`: clips with the straightened game, both cameras, attempt clock and press markers.
+- `screen.py` (straighten the screen out of the camera picture; find and track the lit screen),
+  `progress.py` (read the progress bar, split a session into attempts): perception, built by an
+  agent, tested offline.
+- `dataset.py`, `net.py`, `timing.py`, `train.py`, `policy.py`: learning when to press from
+  recorded play (the plan's model B), built by an agent, tested on synthetic sessions; not yet
+  trained on real play.
+- `arm.py` (arm commands and the `Arm` class), `kin.py` (kinematics), `cams.py` (camera recording),
+  `rig_check.py` (screen calibration), `tap_setup.py` / `tap_test.py` (touch height, aim, tap tests),
+  `page.py` + `tap_page/` (the test page), `snap.py`, `doc.py` (pictures and clips; barcodes on the
+  shipping boxes blurred).
+- `rig.json`: the measured setup. `docs/data/`: tap test results. `runs/`: recordings (not in git).
+- `tests/`: offline tests for the perception and learning code.
 
 ## Documentation
 
-Each step gets a still from both cameras (`$PY doc.py still ...`) and, for arm moves, a short
-clip (`$PY doc.py record NAME SECONDS`, then `$PY doc.py clip ...`). Pictures live in
-`docs/img`, clips in `docs/media`.
+Every step is in the notebook with pictures and clips: `$PY doc.py still/clip/record`, and
+`highlight.py` for game clips. `docs/make_progress_chart.py` draws the progress chart.

@@ -8,19 +8,24 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 16:45 CT)
+## Where things stand (updated 21 Dec 2026, 17:05 CT)
 
 - **Goal:** the follower arm, holding a stylus, plays Geometry Dash's first level (Stereo Madness)
   on an iPad. Score: % of the level reached.
-- **Milestone (16:30): the arm plays the whole first section by itself** (start to the ship portal
-  at 25.7 s, ~30% of the level): 29 presses computed from the official level file, timed from the
-  camera's view of each attempt's start. **10 of 14 attempts cleared it.**
-  [highlight clip](docs/media/22_first_section_clear.mp4)
-- **Open:** the ship sections (the answer-key agent is on them); the presses around 12.3-13.5 s
-  (held through a landing) are where the other 4 attempts died.
-- **Changes to the plan:** space bar instead of leader-arm teleop; model A (ACT) dropped; agents
-  built perception, learning and the answer key; Felix asked for play from an answer key (none
-  exists online for this level, so it is computed from the level file and OpenGD's physics).
+- **Best: 78% of the level, autonomously** ([clip](docs/media/24_best_run_78pct.mp4)). From a
+  computed answer key (95 presses), timed from the camera: the first cube section cleared in 10 of
+  14 attempts, the first ship section in every full-level attempt (13 of 13), the second cube
+  section partly.
+
+  ![progress](docs/img/25_progress.png)
+
+- **Open:** a wall at 54.1 s (64%; press 54, the narrowest window, 79 ms) that half the attempts
+  still hit; the presses held through a landing at 12.3-13.5 s. Both point at the model's jump:
+  measured on video the real jump is ~15 ms shorter in the air than OpenGD's (417 vs 432 ms) and a
+  little higher. The agent is re-solving with the measured jump (v4).
+- **Changes to the plan:** space bar instead of leader-arm teleop; model A (ACT) dropped; Felix
+  asked for play from an answer key, so the arm plays from a key computed from the level file
+  (none exists online); the learning code (model B) is built but not yet trained.
 - The full plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## 21 Dec 2026
@@ -447,6 +452,46 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
 - A bug found in the clip: a dead attempt's remaining presses kept firing until the next start was
   seen, and one could land in the first fraction of a second of the next attempt. The schedule is now
   cleared the moment the word "ATTEMPT" appears.
+
+### The whole level (16:42-17:00)
+- **The full key** (agent, `answer_key/stereo_madness_v2.json`, model time): 95 presses. Cube 1:
+  29 taps (as before). Ship 1: 6 holds of 0.38-0.73 s, narrowest window 296 ms. Cube 2: 49 taps,
+  narrowest 79 ms. Ship 2: 11 holds, narrowest 75 ms. Plots of the computed paths with every
+  hitbox: [cube 1](answer_key/section1.png), [ship 1](answer_key/section2_ship.png),
+  [cube 2](answer_key/section3_cube.png), [ship 2](answer_key/section4_ship.png).
+- **Holds came out short:** a touch registers ~52 ms after its command but a release only ~10 ms
+  after its, so with the same offset on both every hold would be ~42 ms short (the ship climbs
+  less). `autoplay.py` now adds 40 ms to every release (`--release-delay`).
+- **Run 16:44** (v2 + 25 ms, 7 complete attempts): every attempt flew the first ship section.
+  Deaths, as % of the level (time / 84.7 s):
+
+  | death at | % | after press | attempts |
+  |---|---|---|---|
+  | 43.0 s | 50.8 | 38 | 2 |
+  | 46.5 s | 54.9 | 45 | 1 |
+  | 50.4 s | 59.5 | 48 | 1 |
+  | 54.1 s | 63.9 | 54 | 3 |
+
+  The frames at 54.1 s: the cube never leaves the ground and runs into three ground spikes under a
+  hanging triple spike, press 54, the narrowest window in the level (79 ms: earlier hits the
+  hanging spikes, later the ground ones). Most deaths came 0.07-0.2 s after a take-off: the cube
+  meets the obstacle on the way up, a sign of jumping late. Two readings of 54.7-54.8 s were the
+  same death: **after a new best the game shows "NEW BEST!" and waits ~0.6 s longer** before the
+  restart, so death readings from the next start are then 0.6 s late.
+- **Run 16:51, a drift test** (all presses after 40.3 s 30 ms earlier, 6 attempts): 54.7, 54.1,
+  54.7 (the wall), then **66.4 s (78%)**, 59.0 (70%), 62.6 (74%). The 43-50 s deaths did not recur.
+  Best run: [clip](docs/media/24_best_run_78pct.mp4).
+- **The real jump, measured** (8 first jumps over the spike at 1.68 s, flat ground, parabola fitted
+  to the cube's centre in the straightened screen, 1 block = the cube's 31 px): **air time 417 ms**
+  (413-418, one outlier), peak 2.24 blocks, launch ~21.4 blocks/s, gravity ~103 blocks/s^2. OpenGD
+  as modelled: 432 ms, 2.17 blocks, 20.1, 93. So the real jump is a little higher and ~15 ms
+  shorter: landings come early, which hurts the presses held through a landing (12.3-13.5 s) and
+  the tight cube-2 jumps. (A first measurement off the cube's top edge said 2.39 blocks: a turning
+  square reaches higher than its centre suggests; the centre fit is the one to use.) The agent had
+  proposed the opposite (a 6-8% weaker jump, its v3) from the failures alone; the measurement says
+  v3 is the wrong direction. v4, re-solved for the measured jump, is being computed.
+- Still to check: in run 16:44 one attempt's frames at "54 s" show early-level scenery, so its
+  start time was mis-read (the video has no dropped frames: 12,166 frames, 12,166 timestamps).
 
 ### Work split (14:10)
 - Felix asked for agents. Two build the software that doesn't need the arm: game perception

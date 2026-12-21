@@ -174,6 +174,9 @@ def main() -> None:
     ap.add_argument("--calibrate", type=float, help="instead of a key: one press at this game time in every attempt")
     ap.add_argument("--offset", type=float, default=0.287, help="s: arm delay + screen-to-camera delay")
     ap.add_argument("--attempts", type=int, default=5)
+    ap.add_argument("--release-delay", type=float, default=0.04,
+                    help="s added to each release: a touch registers ~52 ms after its command, a release ~10 ms "
+                         "after its command, so without this every hold comes out ~42 ms short")
     ap.add_argument("--tune", action="store_true", help="learn the key from the deaths (needs --key)")
     ap.add_argument("--horizon", type=float, default=10.0,
                     help="s the cube can run past the key's last press before a death reading is called a missed restart")
@@ -282,7 +285,7 @@ def main() -> None:
                     t0_prev = t0
                     plan = []
                     for i, (td, tu) in enumerate(presses):
-                        plan += [(t0 + td - args.offset, True, i), (t0 + tu - args.offset, False, i)]
+                        plan += [(t0 + td - args.offset, True, i), (t0 + tu - args.offset + args.release_delay, False, i)]
                     sched.set_plan([p for p in plan if p[0] > time.time()])
                     late = [i for i, (td, _) in enumerate(presses) if t0 + td - args.offset <= time.time()]
                     log("attempt", n=attempts, t0_cam=t0, speed=v, spread_ms=round(1000 * float(np.std(est)), 1), skipped=late)
