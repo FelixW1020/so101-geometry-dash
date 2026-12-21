@@ -62,6 +62,22 @@ def blur_room(wrist: np.ndarray) -> np.ndarray:
     return cv2.GaussianBlur(cv2.resize(cv2.resize(wrist, (w // 24, h // 24)), (w, h)), (0, 0), 4)
 
 
+WRIST_BOXES: list[tuple[int, int, int, int]] = []  # set by --wrist-blur
+
+
+def blur_boxes(img: np.ndarray, boxes) -> np.ndarray:
+    """Pixelate boxes given in 640x480 terms (e.g. Safari's tab titles on the iPad in the wrist view)."""
+    out = img.copy()
+    h, w = img.shape[:2]
+    for x0, y0, x1, y1 in boxes:
+        a, c = (min(max(int(v * w / 640), 0), w) for v in (x0, x1))
+        b, d = (min(max(int(v * h / 480), 0), h) for v in (y0, y1))
+        roi = out[b:d, a:c]
+        if roi.size:
+            out[b:d, a:c] = cv2.GaussianBlur(cv2.resize(cv2.resize(roi, (6, 3)), roi.shape[1::-1]), (0, 0), 3)
+    return out
+
+
 def caption_bar(width: int, text: str) -> np.ndarray:
     """Caption in one or more lines, wrapped to the picture's width."""
     scale, lines, line = 0.6, [], ""
@@ -90,7 +106,7 @@ def compose(scene: np.ndarray, wrist: np.ndarray | None, caption: str, room: boo
     s = label(cv2.resize(blur_scene(scene), (round(scene.shape[1] * h / scene.shape[0]), h)), "scene camera")
     parts = [s]
     if wrist is not None:
-        w = blur_room(wrist) if room else wrist
+        w = blur_room(wrist) if room else blur_boxes(wrist, WRIST_BOXES)
         parts.append(label(cv2.resize(w, (round(w.shape[1] * h / w.shape[0]), h)), "wrist camera"))
     row = cv2.hconcat(parts)
     return cv2.vconcat([row, caption_bar(row.shape[1], caption)]) if caption else row
@@ -166,10 +182,13 @@ def main() -> None:
     ap.add_argument("inputs", nargs="*")
     ap.add_argument("--caption", default="")
     ap.add_argument("--room", action="store_true", help="blur the room in the wrist view")
+    ap.add_argument("--wrist-blur", action="append", default=[], metavar="X0,Y0,X1,Y1",
+                    help="pixelate this box of the wrist view (640x480 terms); repeatable")
     ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--end", type=float, default=None)
     ap.add_argument("--gif", action="store_true", help="also make a GIF (big for camera footage)")
     a = ap.parse_args()
+    WRIST_BOXES[:] = [tuple(int(v) for v in b.split(",")) for b in a.wrist_blur]
     if a.kind == "still":
         print(still(a.name, a.inputs[0], a.inputs[1] if len(a.inputs) > 1 else None, a.caption, a.room))
     elif a.kind == "clip":

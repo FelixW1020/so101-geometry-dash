@@ -8,20 +8,19 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 12:20 CT)
+## Where things stand (updated 21 Dec 2026, 13:50 CT)
 
 - **Goal:** the follower arm, holding an Apple Pencil, plays Geometry Dash's first level (Stereo
   Madness) on an iPad, using only its two cameras (the hand-video project's scene camera facing
   the arm and the wrist camera), learned from teleoperated play. Score: % of the level reached.
-- **Working:** screen found from the test page (`rig_check.py`); the Pencil held along the jaws,
-  writing tip ~10 cm past the fingertips, gripper pointing 65 deg down; first touch found and the
-  tap spot hit to 0.1 cm (`tap_setup.py`); taps register every time; ~80 ms from command to
-  touch when the stylus hovers 0.8 cm above the glass.
-- **Problems open:** (1) the Pencil creeps back into the jaws under pressing (~4 mm over ~110 taps),
-  so it needs a solid stop behind it; (2) a one-step lift-off makes the arm ring and re-touch
-  (2-4 touches per tap); a ramped lift-off cures that.
-- **Next:** fix the mount, then re-run tap setup and the tap test (target: single clean touches,
-  steady delay, no drift); then the progress-bar reader and the teleop recorder.
+- **Working:** screen found from the test page (`rig_check.py`); the Pencil taped to the jaws
+  (tape round the jaws and the Pencil together), tip ~9 cm past the fingertips, gripper pointing
+  65 deg down; tap spot hit to 0.1 cm (`tap_setup.py`). **Taps are clean: 50 of 50 one single
+  touch, 56 ms +/- 3 ms from command to touch, no drift, no creep after 10 presses of 1.5 s**
+  (tap setting B, below).
+- **Problems open:** none for tapping.
+- **Next:** Geometry Dash on the iPad, seen through both cameras; then the progress reader and
+  the recorder for play data.
 - The full plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## 21 Dec 2026
@@ -203,6 +202,55 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   the Pencil pushed on the glass ~75 ms per tap. The game's flying sections need long holds, so
   the mount needs a solid stop behind the Pencil, not more squeeze.
 
+### The Pencil taped solid (13:18-13:28)
+- To give the Pencil a stop, I first asked for a ring of tape *behind* the jaws. **That was
+  backwards:** a press pushes the Pencil back toward the wrist, so a ring stops it only on the tip
+  side, butted against the front of the jaws. Felix put it on the tip side.
+- Two closes met nothing (the Pencil was not between the jaws yet; a 12 s pause was too short),
+  the third (20 s pause) met it at raw 1347.
+- Felix then wrapped tape round the jaws and the Pencil together and asked for a slightly firmer
+  grip: `arm.py squeeze 40` (new command: hold 40 raw units past the contact point, up from 30).
+  The gripper motor went from 41 to 48-49 C and stayed there.
+
+  ![pencil taped](docs/img/14_pencil_taped.jpg)
+
+- New slow touch-down: the tip lands 3.5-3.8 cm ahead of the tip point, which is 8.3-8.4 cm up
+  at the touch (before: 2.7 cm and 10.2 cm). The Pencil sticks out ~2 cm further and points a
+  few degrees shallower. Tap setup hit the ring on its first try (0.1 cm).
+
+### Tap tuning with the solid mount (13:30-13:41)
+| Test | What changed | Single touches | Command to touch |
+|---|---|---|---|
+| 4 | old timing: hover 0.8 cm, press 2.5 mm past first touch in one step, 80 ms lift | 1 / 50 | 40 ms (misleading, below) |
+| 5 | + lift 6 mm past hover, then come down to it over 100 ms | 11 / 30 | 56 +/- 2 ms |
+| 6 | + press eased over 60 ms | 26 / 30 | 64 +/- 2 ms |
+| 7 | press eased over 100 ms instead | 25 / 30 | 76 +/- 6 ms |
+| 8 | press over 60 ms to 4 mm past first touch (**setting B**) | 30 / 30 | 57 +/- 3 ms |
+| 9 | B, presses held 1.5 s | 10 / 10 | 57 +/- 3 ms |
+| 10 | B, 50 taps ([clip](docs/media/15_tap_test_B.mp4)) | **50 / 50** | **56 +/- 3 ms** |
+
+- **Test 4: the hover was on the glass.** The Pencil left the glass at the end of each lift-off,
+  came back down 60-100 ms later and stayed there until the next tap. The encoders showed why:
+  told to hover with the tip point at 9.2 cm, the arm sat at 8.2 cm, the elbow 3.3 deg below its
+  goal. Gear friction stops a joint short of its goal on whichever side it comes from: coming *up*
+  to hover after a press it stops low, coming *down* (as tap setup does) it stops high. So the
+  first tap of each run was clean, and the 40 ms "delays" were presses that began on the glass.
+  **Fix (`--settle`):** lift 6 mm past hover, then come down to it.
+- Even coming down, the arm sits 4-6 mm below its hover goal: measured, the tip point waits only
+  ~2.5-3 mm above the first-touch height (`h_meas`, now logged before every press). The 0.8 cm
+  hover is a command, not a clearance.
+- **Test 5: the solid mount bounces.** The Pencil hit the glass at full motor speed, left it
+  ~25 ms later and landed again during the press. The old mount slipped a little in the jaws,
+  which cushioned it. **Fix (`--press-ms 60`):** ease the press over 60 ms.
+- **Tests 6-8:** 4 of 30 taps still lost contact for 7-16 ms, ~40 ms after landing (the arm
+  ringing from the hit). Easing more (100 ms) did not help and spread the delay; pressing deeper
+  (4 mm past first touch) kept the Pencil down through it.
+- **No creep:** slow touch-downs before tests 9-10 and after found the first touch with the tip
+  point at 8.32 and 8.42 cm: one 1 mm step apart, and upward, the opposite of creep. Over test 10
+  the median delay was 56 ms for the first ten taps and 58 ms for the last ten.
+- Setting B: `tap_test.py --hover 0.8 --press 0.4 --press-ms 60 --release-ms 80 --settle 0.6
+  --settle-ms 100`. Results of tests 4-10: [docs/data/](docs/data/).
+
 ### Other events
 - **12:04, the Dell dock dropped every device** for a few seconds; all came back with new USB IDs.
   The arm kept holding its pose (its motors run on their own 12 V supply). Cause unknown.
@@ -211,9 +259,18 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   announced as a slow touch-down first raised the arm into a different pose. No touch was reported
   during it. **Fix:** folded now means shoulder below -90, elbow above 80 and wrist below -70 deg (the
   real rest pose is -101, +92, -98).
+- **13:39, a bad temperature read cancelled a run before it started:** one read put a motor at
+  62 C or more, between reads of 48-49 C. `Arm.check_heat` now reads twice more and stops only if
+  the reading holds.
+- **The test page has been out of full screen since ~12:13** (Safari's bar showing; the page is
+  1180x688). Tap setup and every tap test since ran that way. It does not matter for taps (the arm
+  taps the same spot on the glass), and the game runs full screen.
 
 ## Not yet verified
 - What the Pencil does after a few idle minutes (it may sleep and miss or delay the first touch).
 - OpenCV's frame rate for the scene camera at 1280x720.
-- Whether a solid stop behind the Pencil removes the creep (then: steady delay, no drift).
+- Whether the 40-unit squeeze is still needed now that tape holds the Pencil (it keeps the
+  gripper motor at ~49 C).
+- Whether the settle and the eased press work as well at other spots on the screen (tested only
+  at the ring, bottom right of the page).
 - How the 80 ms command-to-touch delay combines with the cameras' own delay in the closed loop.

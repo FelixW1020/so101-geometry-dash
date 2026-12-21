@@ -6,11 +6,11 @@
     -17.81,
     -81.0
   ],
-  "updated": "2026-12-21 12:12:55",
+  "updated": "2026-12-21 13:39:07",
   "stylus_held": true,
   "handoff_roll": 16.0,
-  "grip_contact_raw": 1315,
-  "grip_hold_raw": 1285,
+  "grip_contact_raw": 1348,
+  "grip_hold_raw": 1308,
   "screen": {
     "saved": "2026-12-21 11:55:16",
     "corners_hd": [
@@ -86,13 +86,13 @@
   "stylus": {
     "pitch": 65.0,
     "roll": 16.0,
-    "offset_fwd": 2.72,
-    "offset_left": 0.15,
-    "h_touch": 10.23,
+    "offset_fwd": 3.66,
+    "offset_left": -3.12,
+    "offset_along": 4.77,
+    "offset_side": -0.63,
+    "h_touch": 8.42,
     "kind": "pen",
-    "measured": "2026-12-21 12:11:25",
-    "offset_along": 2.66,
-    "offset_side": 0.58
+    "measured": "2026-12-21 13:39:07"
   },
   "tap": {
     "spot_uv": [
@@ -101,24 +101,24 @@
     ],
     "pitch": 65.0,
     "roll": 16.0,
-    "fwd": 10.06,
-    "left": -6.33,
-    "h_touch": 8.73,
+    "fwd": 9.49,
+    "left": -5.62,
+    "h_touch": 8.38,
     "hover_deg": [
-      32.18,
-      -76.56,
-      51.12,
-      85.83,
+      30.64,
+      -82.11,
+      53.37,
+      89.13,
       16.0
     ],
     "press_deg": [
-      32.18,
-      -79.47,
-      56.55,
-      83.32,
+      30.64,
+      -85.45,
+      58.83,
+      87.01,
       16.0
     ],
     "touch_kind": "pen",
-    "saved": "2026-12-21 12:12:55"
+    "saved": "2026-12-21 13:29:27"
   }
 }

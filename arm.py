@@ -4,6 +4,7 @@
     $PY arm.py status                 # joints, tip position, gripper (read-only)
     $PY arm.py handoff                # fingers level and forward, gripper open: put the stylus in
     $PY arm.py grip                   # close slowly until the stylus stops the jaws, hold a bit past
+    $PY arm.py squeeze 40             # hold the jaws 40 raw units (~3.5 deg) past where they met the stylus
     $PY arm.py release                # open the jaws (take the stylus out)
     $PY arm.py free                   # gripper motor off (move the jaw by hand); the arm keeps holding
     $PY arm.py tip 20 -5 10 --pitch 30   # tip to 20 cm forward, 5 cm to the arm's right, 10 cm up
@@ -87,10 +88,21 @@ class Arm:
         return {j: int(v) for j, v in self.bus.sync_read("Present_Temperature", normalize=False, num_retry=3).items()}
 
     def check_heat(self, limit: int = HOT_C) -> None:
-        """Stop before a motor reaches its own 70 C cut-out (which would drop the arm)."""
-        hot = {j: t for j, t in self.temps().items() if t >= limit}
-        if hot:
-            raise RuntimeError(f"motors too hot: {hot} (C). Let them cool (park or relax) before going on.")
+        """Stop before a motor reaches its own 70 C cut-out (which would drop the arm). A hot reading is
+        read twice more and only stops the run if it holds: on 21 Dec one read said >= 62 C between
+        reads of 48-49 C and cancelled a test before it started."""
+        first = self.temps()
+        hot = [j for j, t in first.items() if t >= limit]
+        if not hot:
+            return
+        reads = [first]
+        for _ in range(2):
+            time.sleep(0.05)
+            reads.append(self.temps())
+        still = {j: [r[j] for r in reads] for j in hot if all(r[j] >= limit for r in reads[1:])}
+        if still:
+            raise RuntimeError(f"motors too hot: {still} (C, three reads). Let them cool (park or relax) before going on.")
+        print(f"(ignored an odd temperature read: {[(j, [r[j] for r in reads]) for j in hot]})")
 
     def holding(self) -> bool:
         t = self.bus.sync_read("Torque_Enable", normalize=False, num_retry=3)
@@ -244,7 +256,7 @@ def describe(arm: Arm) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["status", "handoff", "grip", "release", "free", "tip", "park"])
+    ap.add_argument("cmd", choices=["status", "handoff", "grip", "squeeze", "release", "free", "tip", "park"])
     ap.add_argument("xyz", nargs="*", type=float, help="for tip: forward left height (cm)")
     ap.add_argument("--pitch", type=float, default=0.0)
     ap.add_argument("--roll", type=float, default=None, help="wrist roll in deg (default: jaws close sideways)")
@@ -273,6 +285,18 @@ def main() -> None:
             contact, hold = arm.grip_until_contact()
             save_rig(stylus_held=True, grip_contact_raw=contact, grip_hold_raw=hold)
             print(f"Gripping: jaws met the stylus at raw {contact}, holding at {hold}. Check it doesn't slide.")
+        elif args.cmd == "squeeze":
+            contact = load_rig().get("grip_contact_raw")
+            if contact is None or len(args.xyz) != 1:
+                sys.exit("squeeze needs one number (raw units past the contact point) and a stylus gripped with `arm.py grip`.")
+            n = int(args.xyz[0])
+            if not 0 <= n <= 60:
+                sys.exit("keep the squeeze between 0 and 60 raw units (45 already warmed the motor ~1 C every few minutes).")
+            arm.gripper_to(contact - n, speed=40)
+            save_rig(grip_hold_raw=contact - n)
+            time.sleep(0.5)
+            load = arm.bus.sync_read("Present_Load", normalize=False, num_retry=3)["gripper"]
+            print(f"Squeezing {n} raw units past contact (goal {contact - n}, jaw at {arm.raw()['gripper']}, load {load / 10:.1f}%).")
         elif args.cmd == "release":
             lo, hi = CALIB["gripper"]["range_min"], CALIB["gripper"]["range_max"]
             arm.gripper_to(round(lo + GRIP_OPEN * (hi - lo)))

@@ -13,6 +13,12 @@ input), and how long the first touch lasted. Results: runs/tap_test_<time>.json.
 
 First test, 21 Dec (hover 0.8 cm, press 0.25 cm, step release): 50/50 registered, ~80 ms command
 to touch, but 2-4 touches per tap: the arm rings after the lift-off step and the stylus re-touches.
+
+Fourth test, 21 Dec (Pencil taped to the jaws): 50/50 registered but 2-6 touches per tap. The stylus
+came back down 60-100 ms after each lift-off and rested on the glass until the next tap: coming UP
+to hover, gear friction stops the arm short (elbow 3.3 deg below its goal, tip point 1 cm low), so
+"hover" was on the glass. Coming DOWN to hover it stops high. Hence --settle: lift past hover, then
+come down to it. The tip height the encoders measure just before each press is logged (h_meas).
 """
 
 from __future__ import annotations
@@ -34,13 +40,33 @@ import page  # noqa: E402
 from arm import Arm, load_rig  # noqa: E402
 
 
-def poses(tap: dict, hover_cm: float, press_cm: float) -> tuple[dict, dict]:
+def poses(tap: dict, hover_cm: float, press_cm: float, settle_cm: float = 0.0) -> tuple[dict, dict, dict]:
+    """Raw joint goals for hover, press and 'above' (hover + settle_cm, the top of the lift)."""
     h = tap["h_touch"]
     hover = kin.solve(tap["fwd"], tap["left"], h + hover_cm, tap["pitch"])
+    if hover is None:
+        sys.exit("hover pose out of reach")
     press = kin.solve(tap["fwd"], tap["left"], h - press_cm, tap["pitch"], seed=hover[1:])
-    if hover is None or press is None:
-        sys.exit("hover or press pose out of reach for these heights")
-    return kin.to_raw([*hover, tap["roll"]], kin.ARM), kin.to_raw([*press, tap["roll"]], kin.ARM)
+    above = kin.solve(tap["fwd"], tap["left"], h + hover_cm + settle_cm, tap["pitch"], seed=hover[1:])
+    if press is None or above is None:
+        sys.exit("press or lift pose out of reach for these heights")
+    raw = lambda q: kin.to_raw([*q, tap["roll"]], kin.ARM)
+    return raw(hover), raw(press), raw(above)
+
+
+def measured_height(arm: Arm) -> float:
+    """Tip-point height above the table from the encoders (where the arm is, not where it is told to be)."""
+    return float(kin.fk(kin.to_deg(arm.raw())[:5])[0][1] - kin.TABLE_Z)
+
+
+def ramp(arm: Arm, a: dict, b: dict, ms: float) -> None:
+    steps = max(1, int(round(ms / 20)))
+    for k in range(1, steps + 1):
+        s = k / steps
+        arm.goal.update({j: round(a[j] + (b[j] - a[j]) * s) for j in kin.ARM})
+        arm.bus.sync_write("Goal_Position", arm.goal, normalize=False)
+        if k < steps:
+            time.sleep(0.02)
 
 
 def analyze(rows: list[dict], log_start: int) -> dict:
@@ -90,13 +116,16 @@ def main() -> None:
     ap.add_argument("--press", type=float, default=0.25, help="cm past first touch")
     ap.add_argument("--hold", type=float, default=0.12, help="seconds the press goal is held")
     ap.add_argument("--release-ms", type=float, default=80, help="ramp the lift-off over this long (0 = one step)")
+    ap.add_argument("--press-ms", type=float, default=0, help="ramp the press over this long (0 = one step at full motor speed)")
+    ap.add_argument("--settle", type=float, default=0.6, help="cm to lift past hover before coming down to it (0 = straight to hover)")
+    ap.add_argument("--settle-ms", type=float, default=100, help="how long the come-down to hover takes")
     args = ap.parse_args()
 
     rig = load_rig()
     tap = rig.get("tap")
     if not tap:
         sys.exit("No tap poses in rig.json: run tap_setup.py first.")
-    hover, press = poses(tap, args.hover, args.press)
+    hover, press, above = poses(tap, args.hover, args.press, args.settle)
     page.set_mode("tap")
     arm = Arm()
     rows = []
@@ -104,22 +133,26 @@ def main() -> None:
     try:
         arm.start()
         arm.check_heat()
+        if args.settle > 0:  # arrive at hover from above, like every tap will
+            arm.move_raw(above, "above hover", speed=150)
         arm.move_raw(hover, "to hover", speed=150)
         time.sleep(0.8)
-        steps = max(1, int(round(args.release_ms / 20)))
         for i in range(args.n):
-            arm.goal.update(press)
+            h_meas = measured_height(arm)
             t_cmd = time.time()
-            arm.bus.sync_write("Goal_Position", arm.goal, normalize=False)
+            if args.press_ms > 0:
+                ramp(arm, hover, press, args.press_ms)  # ease the stylus onto the glass (a full-speed hit bounces)
+            else:
+                arm.goal.update(press)
+                arm.bus.sync_write("Goal_Position", arm.goal, normalize=False)
             time.sleep(args.hold)
             t_rel = time.time()
-            for k in range(1, steps + 1):  # ramp back to hover
-                s = k / steps
-                arm.goal.update({j: round(press[j] + (hover[j] - press[j]) * s) for j in kin.ARM})
-                arm.bus.sync_write("Goal_Position", arm.goal, normalize=False)
-                if k < steps:
-                    time.sleep(0.02)
-            rows.append({"i": i, "t_cmd": t_cmd, "t_rel": t_rel})
+            if args.settle > 0:
+                ramp(arm, press, above, args.release_ms)   # lift past hover...
+                ramp(arm, above, hover, args.settle_ms)    # ...and come down to it
+            else:
+                ramp(arm, press, hover, args.release_ms)
+            rows.append({"i": i, "t_cmd": t_cmd, "t_rel": t_rel, "h_meas": round(h_meas, 3)})
             if i % 10 == 9:
                 arm.check_heat()
             time.sleep(random.uniform(0.45, 0.75))
@@ -132,7 +165,12 @@ def main() -> None:
     time.sleep(1.0)
     res = analyze(rows, log_start)
     s = res["summary"]
-    print(f"hover {args.hover} cm, press {args.press} cm, hold {args.hold} s, release ramp {args.release_ms:.0f} ms")
+    print(f"hover {args.hover} cm, press {args.press} cm over {args.press_ms:.0f} ms, hold {args.hold} s, release ramp {args.release_ms:.0f} ms, "
+          f"settle {args.settle} cm over {args.settle_ms:.0f} ms")
+    hm = [r["h_meas"] - tap["h_touch"] for r in rows]
+    if hm:
+        print(f"tip point before each press, measured, relative to first touch: first {hm[0]:+.2f} cm, "
+              f"median {st.median(hm):+.2f}, lowest {min(hm):+.2f} (commanded {args.hover:+.2f})")
     print(f"{s['registered']} of {s['taps']} taps registered; single touch {s['single_touch']}; touches per tap {s['touch_counts']}")
     if "delay_median_ms" in s:
         print(f"command to touch: median {s['delay_median_ms']:.0f} ms, 10-90% {s['delay_p10_ms']:.0f}-{s['delay_p90_ms']:.0f}, "

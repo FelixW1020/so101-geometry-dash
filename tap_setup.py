@@ -143,6 +143,7 @@ def main() -> None:
     ap.add_argument("--v", type=float, default=0.9, help="tap spot down the screen, 0 = top edge")
     ap.add_argument("--probe", action="store_true", help="only measure where the stylus tip lands, from here")
     ap.add_argument("--tries", type=int, default=4)
+    ap.add_argument("--lift", type=float, default=0.0, help="probe: first lift straight up this many cm")
     args = ap.parse_args()
 
     rig = load_rig()
@@ -165,6 +166,9 @@ def main() -> None:
         stylus = rig.get("stylus")
         if args.probe or not stylus or stylus.get("pitch") != args.pitch:
             # 1. Probe: straight down from where the arm is, to see where the stylus tip lands.
+            if args.lift > 0:  # start from the same height every time (gear friction leaves the arm where it came from)
+                f_, l_, h_, p_ = arm.tip_now()
+                arm.line_to(f_, l_, h_ + args.lift, p_, roll, label="up")
             fwd0, left0, h0, _ = commanded_tip(arm)
             print(f"Probe: tip point at {fwd0:.1f} fwd, {left0:+.1f} left, {h0:.1f} cm up; lowering at pitch {args.pitch:.0f}, roll {roll:.0f}")
             e, h, why = descend(arm, fwd0, left0, args.pitch, roll, h0, events)
