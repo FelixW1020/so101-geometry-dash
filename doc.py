@@ -6,7 +6,7 @@
     $PY doc.py record NAME SECONDS      # record both cameras (scene 1280x720, wrist 640x480) to runs/rec/
 
 Stills go to docs/img/NAME.jpg (scene and wrist side by side, caption bar). Clips go to
-docs/media/NAME.mp4 (H.264) and docs/media/NAME.gif (small, for the README). Barcodes on the
+docs/media/NAME.mp4 (H.264); --gif also makes docs/media/NAME.gif. Barcodes on the
 shipping boxes behind the arm are blurred in every scene picture (they may be tracking numbers),
 and the wrist view is blurred above the table when it looks into the room.
 """
@@ -105,7 +105,7 @@ def still(name: str, scene_path: str, wrist_path: str | None, caption: str, room
 
 
 def clip(name: str, scene_path: str, wrist_path: str | None, caption: str, room: bool,
-         start: float = 0.0, end: float | None = None, fps: float = 15.0) -> tuple[Path, Path]:
+         start: float = 0.0, end: float | None = None, fps: float = 15.0, gif: bool = False) -> tuple[Path, ...]:
     """Side-by-side clip at `fps`, taking for each output frame the nearest frame of each input
     (the two cameras may record at different rates)."""
     MEDIA.mkdir(parents=True, exist_ok=True)
@@ -131,14 +131,15 @@ def clip(name: str, scene_path: str, wrist_path: str | None, caption: str, room:
     for f in frames:
         vw.write(f)
     vw.release()
-    mp4, gif = MEDIA / f"{name}.mp4", MEDIA / f"{name}.gif"
+    mp4, gif_path = MEDIA / f"{name}.mp4", MEDIA / f"{name}.gif"
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(tmp), "-c:v", "libx264",
                     "-pix_fmt", "yuv420p", "-crf", "26", "-preset", "slow", "-movflags", "+faststart", str(mp4)], check=True)
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(tmp), "-vf",
-                    "fps=6,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=bayer:bayer_scale=3",
-                    str(gif)], check=True)
+    if gif:  # grainy camera footage makes big GIFs (1.5 MB+ for 8 s); only for key moments
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(tmp), "-vf",
+                        "fps=6,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=bayer:bayer_scale=3",
+                        str(gif_path)], check=True)
     tmp.unlink()
-    return mp4, gif
+    return (mp4, gif_path) if gif else (mp4,)
 
 
 def record(name: str, seconds: float) -> list[Path]:
@@ -167,11 +168,12 @@ def main() -> None:
     ap.add_argument("--room", action="store_true", help="blur the room in the wrist view")
     ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--end", type=float, default=None)
+    ap.add_argument("--gif", action="store_true", help="also make a GIF (big for camera footage)")
     a = ap.parse_args()
     if a.kind == "still":
         print(still(a.name, a.inputs[0], a.inputs[1] if len(a.inputs) > 1 else None, a.caption, a.room))
     elif a.kind == "clip":
-        print(*clip(a.name, a.inputs[0], a.inputs[1] if len(a.inputs) > 1 else None, a.caption, a.room, a.start, a.end))
+        print(*clip(a.name, a.inputs[0], a.inputs[1] if len(a.inputs) > 1 else None, a.caption, a.room, a.start, a.end, gif=a.gif))
     else:
         print(*record(a.name, float(a.inputs[0])))
 

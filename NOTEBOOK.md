@@ -8,7 +8,7 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 11:45 CT)
+## Where things stand (updated 21 Dec 2026, 11:50 CT)
 
 - **Goal:** the follower arm, holding an Apple Pencil, plays Geometry Dash's first level (Stereo
   Madness) on an iPad, using only its two cameras (the hand-video project's scene camera facing
@@ -18,8 +18,8 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   pictures and clips for this write-up (`doc.py`).
 - **Working:** both arms healthy; the iPad page reports every touch to the Mac with a clock
   synced to ~15 ms round trip; full screen at 1180x820 points.
-- **Now:** getting the Pencil held firmly. Two grips failed (below); the wrist is going back to its
-  normal angle, where the jaws open sideways and the Pencil stands upright between them.
+- **Now:** getting the Pencil held firmly. Two grips failed (below). The wrist is back at its
+  resting roll, where the jaws open sideways; next the Pencil stands upright between them.
 - **Next:** find the screen from the test page's corners, lower the Pencil until the page reports
   a touch, then 50 timed taps.
 - The full plan: [docs/PLAN.md](docs/PLAN.md).
@@ -116,10 +116,23 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   temperature stopped rising (56 C). The motors cut out at 70 C (`Max_Temperature_Limit`).
 - **Lasting fix:** stay near the resting roll (+16 deg, see above); `arm.py status` now prints
   temperatures, and `Arm.check_heat()` stops long runs at 62 C.
+- **Done at 11:48:** wrist turned back to +16 deg with the tip held in place
+  ([clip](docs/media/07_roll_back.mp4)). It now sits 0.6 deg from its goal with -4% load, and was
+  cooling (50 C). The jaws open sideways, the moving jaw on the arm's right (front view below,
+  the wrist camera on top of the gripper):
+
+  ![jaws sideways](docs/img/08_jaws_sideways.jpg)
 
 ### Small slips of mine
 - A shell line with an empty variable before `2>/dev/null` made zsh run `cat` (its NULLCMD) and
   wait for input; found and stopped it.
+- I decoded the motors' load reading as sign-and-magnitude myself, but this LeRobot version already
+  returns it signed, so a -4.0% load printed as -98.4%. Checked by working back from the number;
+  read `Present_Load` as given from now on (the earlier 31.6% was positive, so it stands).
+- The first 640x480 documentation still had its barcode blurs in the wrong places (the boxes were
+  measured on 1280x720 pictures, and a box partly off the picture wrapped round through a negative
+  index and blurred a whole band). `doc.py` now maps the boxes into 4:3 pictures and clamps them;
+  every picture is looked at before it is committed.
 
 ## Not yet verified
 - That the Apple Pencil registers when held by the gripper with no hand on it (expected: yes, it is
