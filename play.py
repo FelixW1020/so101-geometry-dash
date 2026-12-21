@@ -252,6 +252,10 @@ def main() -> None:
     tap = rig.get("tap")
     if not tap or not rig.get("stylus_held"):
         sys.exit("Needs tap poses (tap_setup.py) and the stylus held (arm.py grip).")
+    st_ = rig.get("stylus") or {}
+    if st_.get("measured", "") > tap.get("saved", ""):
+        sys.exit(f"The tap poses (saved {tap.get('saved')}) are older than the stylus's last measurement "
+                 f"({st_.get('measured')}): the stylus changed. Run tap_setup.py --pitch {tap.get('pitch', 65):g} first.")
     hover, press, above = poses(tap, args.hover, args.press, args.settle)
     s_above = -args.settle / (args.hover + args.press)
 
@@ -259,7 +263,8 @@ def main() -> None:
     out = HERE / "runs" / ("selftest" if args.selftest else "play") / stamp
     out.mkdir(parents=True, exist_ok=True)
     log = Log(out / "events.jsonl")
-    meta = {"started": stamp, "args": vars(args), "tap": tap, "s_above": s_above}
+    meta = {"started": stamp, "args": vars(args), "tap": tap, "s_above": s_above,
+            "screen": rig.get("screen")}  # the screen's corners when this session began (the iPad moves)
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
 
     cams: list[Cam] = []

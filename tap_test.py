@@ -117,6 +117,7 @@ def main() -> None:
     ap.add_argument("--hold", type=float, default=0.12, help="seconds the press goal is held")
     ap.add_argument("--release-ms", type=float, default=80, help="ramp the lift-off over this long (0 = one step)")
     ap.add_argument("--max-misses", type=int, default=3, help="stop after this many taps in a row with no touch")
+    ap.add_argument("--page-mode", default="tap", help="test page display: tap (black, white while touched) or white")
     ap.add_argument("--press-ms", type=float, default=0, help="ramp the press over this long (0 = one step at full motor speed)")
     ap.add_argument("--settle", type=float, default=0.6, help="cm to lift past hover before coming down to it (0 = straight to hover)")
     ap.add_argument("--settle-ms", type=float, default=100, help="how long the come-down to hover takes")
@@ -126,8 +127,12 @@ def main() -> None:
     tap = rig.get("tap")
     if not tap:
         sys.exit("No tap poses in rig.json: run tap_setup.py first.")
+    st_ = rig.get("stylus") or {}
+    if st_.get("measured", "") > tap.get("saved", ""):
+        sys.exit(f"The tap poses (saved {tap.get('saved')}) are older than the stylus's last measurement "
+                 f"({st_.get('measured')}): the stylus changed. Run tap_setup.py --pitch {tap.get('pitch', 65):g} first.")
     hover, press, above = poses(tap, args.hover, args.press, args.settle)
-    page.set_mode("tap")
+    page.set_mode(args.page_mode)
     arm = Arm()
     rows = []
     log_start = page.LOG.stat().st_size

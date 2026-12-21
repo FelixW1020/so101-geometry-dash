@@ -101,6 +101,11 @@ def descend(arm: Arm, fwd, left, pitch, roll, h_start, events: page.Events, floo
         return None, h_start, f"the stylus touched the glass while moving into position (at {early[0]['x']:.2f}, {early[0]['y']:.2f})"
     heights = []   # (goal h, measured h) every 12 steps (3 mm of goal travel)
     base, jumps = [], 0
+    # The load baseline is taken only once the arm is really moving down (measured 3 mm below where it
+    # started): right after an approach the arm can sit ~1 cm below its goal and still be settling,
+    # and the loads then swing by 6-8% with no contact at all (21 Dec 15:03, a false stop).
+    h_meas0 = measured_height(arm)
+    moving = False
     h = h_start
     t0 = time.perf_counter()
     k = 0
@@ -126,7 +131,9 @@ def descend(arm: Arm, fwd, left, pitch, roll, h_start, events: page.Events, floo
         for e in events.poll():
             if e.get("type") == "down":
                 return e, h, "touch"
-        if k % 5 == 0:  # loads at 10 Hz: the first 6 readings (free air) are the baseline
+        if k % 5 == 0 and not moving:
+            moving = measured_height(arm) < h_meas0 - 0.3
+        if k % 5 == 0 and moving:  # loads at 10 Hz: the first 6 readings once moving are the baseline
             load = arm.bus.sync_read("Present_Load", normalize=False, num_retry=2)
             ld = {j: int(load[j]) for j in LOAD_JOINTS}
             if trace is not None:
@@ -275,8 +282,17 @@ def main() -> None:
                      f"{stylus['h_touch']:.1f} cm up, which the arm can't reach at pitch {args.pitch:.0f}. Try another spot.")
         print(f"Ring at screen ({args.u:.2f}, {args.v:.2f}) = {target[0]:.1f} fwd, {target[1]:+.1f} left; tip point goes to {fwd:.1f}, {left:+.1f}.")
         cur = arm.tip_now()
-        arm.line_to(cur[0], cur[1], max(h_start, cur[2]), cur[3], roll, label="up")
-        arm.line_to(fwd, left, max(h_start, cur[2]), args.pitch, roll, label="over the ring")
+        high = max(h_start, cur[2])
+        try:  # up (if below the start height), then across at that height
+            arm.line_to(cur[0], cur[1], high, cur[3], roll, label="up")
+            arm.line_to(fwd, left, high, args.pitch, roll, label="over the ring")
+        except RuntimeError as ex:
+            if "refused" not in str(ex) or high <= h_start:
+                raise
+            # 21 Dec 14:41: across at the arm's current height (11.3 cm) was out of reach. h_start is 2 cm
+            # above the last first touch, so coming down to it where the arm is touches nothing.
+            arm.line_to(cur[0], cur[1], h_start, cur[3], roll, label="down to the start height")
+            arm.line_to(fwd, left, h_start, args.pitch, roll, label="over the ring")
         for attempt in range(1, args.tries + 1):
             e, h, why = descend(arm, fwd, left, args.pitch, roll, h_start, events, stylus["h_touch"] - MAX_BELOW_CM, trace)
             save_trace(trace, why)

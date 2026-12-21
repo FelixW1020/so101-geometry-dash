@@ -9,6 +9,8 @@
     $PY arm.py free                   # gripper motor off (move the jaw by hand); the arm keeps holding
     $PY arm.py tip 20 -5 10 --pitch 30   # tip to 20 cm forward, 5 cm to the arm's right, 10 cm up
     $PY arm.py lift 4                 # straight up 4 cm, tilt unchanged (negative: straight down)
+    $PY arm.py freedrive              # all motors off after an 8 s countdown: hold the arm first, it drops
+    $PY arm.py hold                   # motors back on exactly where the arm is (no move, no unfolding)
     $PY arm.py park                   # fold and release the motors (take the stylus out first)
 
 The arm keeps holding after every command except `park`. Moves are slow (about 25 deg/s) and stop
@@ -110,7 +112,7 @@ class Arm:
         return all(int(v) == 1 for v in t.values())
 
     # -- taking over
-    def start(self) -> None:
+    def start(self, unfold: bool = True) -> None:
         """Take over without a jump. Motors already holding (an earlier command) keep their goals
         rather than re-aiming at where the arm sagged to; motors that were off (e.g. the gripper
         after `arm.py free`) are aimed at where they are now."""
@@ -121,7 +123,7 @@ class Arm:
         self.bus.sync_write("Goal_Position", self.goal, normalize=False, num_retry=3)
         if not all(v == 1 for v in on.values()):
             self.bus.enable_torque(num_retry=3)
-        if self.folded():  # at rest: come up before reaching out
+        if unfold and self.folded():  # at rest: come up before reaching out
             self.move_joints({"shoulder_lift": UNFOLD[0], "elbow_flex": UNFOLD[1], "wrist_flex": UNFOLD[2]}, "unfolding")
 
     def folded(self) -> bool:
@@ -223,21 +225,23 @@ class Arm:
     def grip_until_contact(self, squeeze: int = 30) -> tuple[int, int]:
         """Close in small steps until the jaws stop short of their goal (they met the stylus),
         then hold `squeeze` raw units (~2.6 deg) past that point. Returns (contact, hold) raw.
-        (45 units held an Apple Pencil at 16% load but warmed the motor ~1 C every few minutes.)"""
+        (45 units held an Apple Pencil at 16% load but warmed the motor ~1 C every few minutes.)
+        Writes the gripper's goal only: a Feetech servo switches its torque on when it is sent a goal,
+        so writing every joint's goal (as this did until 21 Dec 14:58) locks an arm left in freedrive."""
         lo = CALIB["gripper"]["range_min"]
         g = self.goal["gripper"]
         lagging = 0
         while g > lo + 10:
             g -= 6
             self.goal["gripper"] = g
-            self.bus.sync_write("Goal_Position", self.goal, normalize=False)
+            self.bus.sync_write("Goal_Position", {"gripper": g}, normalize=False)
             time.sleep(0.03)
             now = self.bus.sync_read("Present_Position", ["gripper"], normalize=False, num_retry=3)["gripper"]
             lagging = lagging + 1 if now - g > 40 else 0
             if lagging >= 4:
                 hold = max(lo + 10, int(now) - squeeze)
                 self.goal["gripper"] = hold
-                self.bus.sync_write("Goal_Position", self.goal, normalize=False, num_retry=3)
+                self.bus.sync_write("Goal_Position", {"gripper": hold}, normalize=False, num_retry=3)
                 time.sleep(0.4)
                 return int(now), hold
         raise RuntimeError("the jaws closed all the way without meeting anything: no stylus between them?")
@@ -263,7 +267,7 @@ def describe(arm: Arm) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["status", "handoff", "grip", "squeeze", "release", "free", "tip", "lift", "park"])
+    ap.add_argument("cmd", choices=["status", "handoff", "grip", "squeeze", "release", "free", "freedrive", "hold", "tip", "lift", "park"])
     ap.add_argument("xyz", nargs="*", type=float, help="for tip: forward left height (cm)")
     ap.add_argument("--pitch", type=float, default=0.0)
     ap.add_argument("--roll", type=float, default=None, help="wrist roll in deg (default: jaws close sideways)")
@@ -278,6 +282,19 @@ def main() -> None:
         if args.cmd == "free":
             arm.bus.disable_torque("gripper", num_retry=3)
             print("Gripper motor off: the jaw moves by hand. The rest of the arm is still holding.")
+            return
+        if args.cmd == "freedrive":
+            for k in range(8, 0, -1):
+                print(f"all motors off in {k} s: hold the arm, it will drop", flush=True)
+                time.sleep(1)
+            arm.bus.disable_torque(num_retry=3)
+            save_rig(stylus_held=False)
+            print("All motors off: the arm moves freely by hand. `arm.py hold` switches them back on where it is.")
+            return
+        if args.cmd == "hold":
+            arm.start(unfold=False)
+            describe(arm)
+            print("Holding where it was left.")
             return
         arm.start()
         if args.cmd == "handoff":

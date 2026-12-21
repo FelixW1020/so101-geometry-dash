@@ -44,10 +44,10 @@ class Cam(threading.Thread):
                 continue
             if f.shape[1::-1] != self.size:
                 f = cv2.resize(f, self.size)
+            self.times.append(t)  # published before encoding, so a live reader is not held up by it
+            self.latest = f
             if self.writer:
                 self.writer.write(f)
-            self.times.append(t)
-            self.latest = f
         self.cap.release()
         if self.writer:
             self.writer.release()

@@ -8,22 +8,20 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 14:20 CT)
+## Where things stand (updated 21 Dec 2026, 15:50 CT)
 
-- **Goal:** the follower arm, holding an Apple Pencil, plays Geometry Dash's first level (Stereo
-  Madness) on an iPad, using only its two cameras (the hand-video project's scene camera facing
-  the arm and the wrist camera), learned from Felix's play. Score: % of the level reached.
-- **Working:** tap setting B (50 of 50 single touches at 56 ms +/- 3 ms, 13:40); ArUco screen
-  calibration (`rig_check.py`, synthetic test only so far); safety limits on every touch-down.
-- **Problems open:** (1) the Pencil's battery ran out at ~13:45 (found 14:25; Felix is charging
-  it), after about two hours taped in the gripper: it has to come out to charge, so long sessions
-  need a battery check first and a mount that is quick to redo; (2) a touch-down at 13:55 bent the
-  Pencil before stopping (fixed in the code: hard floor, load stop; see below).
-- **Next:** Pencil working again, then a touch-down with the new limits, the space-bar player's
-  self-test on the test page, and Felix's first Geometry Dash play through the arm.
-- **Changes to the plan:** Felix plays with the space bar, not the leader arm (the clean tap needs
-  the eased press and the settle, and the game needs ~50 ms timing); model A (ACT on joint targets)
-  is dropped; two agents build the perception and learning code (below).
+- **Goal:** the follower arm, holding a stylus, plays Geometry Dash's first level (Stereo Madness)
+  on an iPad. Score: % of the level reached.
+- **Working:** taps with the mesh stylus straight down (40/40 single touches, 52 +/- 4 ms);
+  **autoplay**: presses at times computed from the official level file, timed from the camera's
+  view of each attempt's start. First test: the first spike cleared 4/4, the second obstacle 3/4.
+- **Open:** the full answer key (an agent is simulating the cube through the level file to find
+  every press and its safe window); the ship sections; why some of Felix's space-bar presses did
+  not act in the 15:25 session.
+- **Next:** the answer key for the first cube section (to 25.7 s), then autoplay through it.
+- **Changes to the plan:** space bar instead of leader-arm teleop; model A (ACT) dropped; agents
+  built perception, learning and the answer key; Felix asked for autoplay from an answer key found
+  on the web (none exists for this level, so it is computed from the level file).
 - The full plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## 21 Dec 2026
@@ -336,11 +334,101 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   (18-30) from hover; 52 ms median (7-124) inside a quick burst, because a new press waits until
   the last lift has cleared the glass (so each release registers) and then starts from above hover.
 
+### First game session: the presses did nothing (14:43-14:55)
+- Felix played Stereo Madness through the arm with the space bar (`play.py`, 11.7 min, both
+  cameras at 30 fps, 24 presses). **None of the presses acted:** the wrist camera shows the level
+  menu unchanged after the first presses and, in the level, the cube running into the first spike
+  (death burst at 104 s). That matched a 5-tap check on the test page just before (0 of 3): the
+  Pencil had stopped registering again although its battery read healthy. Cause not found.
+- The recording is still useful: the **wrist camera at 1280x720 shows the game large and sharp**
+  (menu, cube, spikes, death burst), much better than the scene camera's small upside-down view.
+
+### The dock's USB died (14:36-14:47)
+- Calibrating again, both cameras and both arms vanished from the Mac. The Dell WD19TB dock stayed
+  connected over Thunderbolt (and kept charging the Mac) but its USB controller disappeared, with
+  nothing behind it. A power-cycle brought the cameras and the leader back; the follower's board
+  came back only when its cable was re-seated. The follower held its pose throughout (its motors
+  run on their own 12 V supply). The iPad was also plugged into the dock to charge, which moved it
+  0.5-0.8 cm (ArUco re-check); corners re-saved.
+
+### A new stylus (14:58-15:20)
+- Felix swapped the Pencil for a black capacitive stylus (it reports as a finger "touch", and it
+  registers held by the arm, no hand needed). Freedrive for the swap (`arm.py freedrive`), then the
+  jaws clamped on it (contact raw 1328, 40 units past).
+- **Discovery: these Feetech servos switch their torque on when sent a goal.** My clamp routine wrote
+  every joint's goal (as "stay where you are") and so locked the arm the moment it closed the jaws,
+  ending the freedrive without warning. Nothing moved; the gripper routine now writes the gripper's
+  goal only.
+- Getting from the folded pose to the screen: straight-line moves were refused (the solver cannot
+  start from a pose that close to the shoulder's end stop), so a joint move planned and simulated
+  first (stylus tip at least 5 cm above the glass all the way), then lines.
+- **At 65 deg the stylus brushed the screen** (Felix: "ur burshing the screen instead of tapping").
+  The rubber tip, meeting the glass at 25 deg from vertical, drags sideways as the arm pushes, and
+  the iPad counts a touch only after about a centimetre of pressing: the "first touch" measured
+  there was a pressed-in height, so hover sat on the glass. Setting B gave 2 of 6; an 8 mm press
+  9 of 10 (91 ms, wide spread); a 0.3 s hold 8 of 10.
+- **Straight down instead:** 85 deg is reachable over the ring (90 is not). There the stylus
+  registers almost at first contact: first touch with the tip point at 9.5 cm (1 mm from the ring).
+- Two of my mistakes on the way: the aim's load stop fired falsely (the arm was still settling,
+  9 mm below its goal, right after an approach, so the "free-air" loads were transients; the
+  baseline is now taken once the arm is moving), and I then ran test taps on the Pencil's stale tap
+  poses (they pressed on air; tap_test.py and play.py now refuse tap poses older than the last
+  stylus measurement).
+
+### The mesh stylus: hover out of the screen's reach (15:20-15:35)
+- Straight down at 85 deg the mesh stylus registered cleanly after each touch-down (10/10), then
+  faded within minutes (24/40, 6/10, 19/40, then 0/10 on a white page and 0/10 on a black one). A
+  passive stylus has no electronics: the screen senses the body holding it. Hovering ~5 mm above the
+  glass, it seems to be absorbed into the touch sensor's baseline, so a press no longer stands out.
+- **Fix: hover higher** (1.8 cm commanded, ~8.5 mm measured; no settle, which cannot be reached at
+  85 deg): 40/40 single touches, 52 +/- 4 ms, first half 20/20 and second half 20/20; 10/10 also with
+  0.1 s holds, so the long minimum hold is not needed. Felix's idea of simply holding longer had
+  helped too (10/10 with 0.3-0.5 s holds) but did not stop the fading on its own.
+- Grounding the stylus with a wire would be the cleaner fix; not needed so far.
+
+### The answer key (15:30-)
+- Felix asked to find the level's "answer key" on the web and apply it. No list of press times for
+  Stereo Madness was found (searches; the TAS hub has no main levels). What was found: the official
+  level file on GitHub ([gmdkit](https://github.com/UHDanke/gmdkit), 2291 objects: every spike,
+  block and portal) and OpenGD's physics ([OpenGD](https://github.com/Open-GD/OpenGD): speed 5.77 x
+  0.9 x 60 = 311.58 units/s; jump 11.18, gravity 0.958 per frame, times 0.9). The level is 26384
+  units long, 84.7 s at that speed, which matches the song. Sections: cube to 25.7 s, ship to
+  40.3 s, cube to 73.6 s, ship to the end.
+- An agent simulates the cube through the level file to find every press and its safe window.
+
+### Autoplay: timing from the camera (15:35-15:45)
+- **Camera delay:** a touch's white flash on the test page shows up in the scene camera 243 ms later
+  (226-257 ms; 20 taps). Too slow to react to obstacles, but steady.
+- **The start of each attempt:** after a death the game restarts and shows "ATTEMPT N", which then
+  scrolls left with the level at a steady 0.602 screen widths per second. Its position over ~8
+  frames gives the moment the attempt started, as the camera saw it, to a few ms. Checked on
+  Felix's 15:25 recording: 13 attempts died 1.68-1.73, 3.15 and 4.64 s after that start; the level
+  file puts the first spikes at 1.68, 3.13-3.23 and 4.67 s. So the camera clock is the game's clock.
+- **The offset** from that start to the press command (the arm's delay plus the screen-to-camera
+  delay) was measured in the game: commanded presses at 1.0 s; the cube left the ground 26-37 ms
+  late (4 of 6 attempts; 2 misread). Offset 0.296 s.
+- **First test** (`autoplay.py`, hand-made key for the first two obstacles, jumps centred on them):
+  first spike cleared 4/4, the half spike + spike 3/4; deaths then at the double spike (no third
+  jump yet). Some restarts were missed (the three-digit attempt counter widens the text; fixed).
+  [clip](docs/media/20_autoplay_first_jumps.mp4)
+
+  ![autoplay frames](docs/img/21_autoplay_frames.jpg)
+
 ### Work split (14:10)
 - Felix asked for agents. Two build the software that doesn't need the arm: game perception
   (rectifying the screen, tracking shift, reading the progress bar, splitting attempts) and
   learning (dataset from play sessions, a small when-to-press model, a live runner with replay).
   The arm and cameras stay with one driver (me), with every move announced.
+- **Both reported back (14:50 and 15:05):**
+  - perception: `screen.py` (rectify the screen out of the scene picture; find the lit screen
+    without markers and track it through a recording) and `progress.py` (read the progress bar,
+    split a session into attempts). 27 offline tests pass; on real white-flash footage the screen
+    finder agrees with the ArUco calibration within ~1.5 px. The bar's position and colours are
+    defaults from the game's layout until tuned on real frames (`progress.py --tune`).
+  - learning: `dataset.py`, `net.py`, `timing.py`, `train.py`, `policy.py` (replay, dry run, live).
+    The synthetic end-to-end test passes (33/33 presses on a held-out replay, median -5 ms). It
+    corrected my brief: the lead time should be ~0.01 s, not 0.12 s, because frame times are
+    read times, so the camera's delay is already inside the training pairs.
 
 ### Other events
 - **12:04, the Dell dock dropped every device** for a few seconds; all came back with new USB IDs.

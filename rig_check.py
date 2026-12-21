@@ -280,6 +280,9 @@ def main() -> None:
     print("GOOD" if not problems else "TO FIX:\n  - " + "\n  - ".join(problems))
     print(f"Picture: {pic}")
 
+    if args.save and method == "aruco" and ((info and not info.get("full")) or layout.get("h", 0) < 800):
+        sys.exit("Not saved: the page is not full screen, so the tags fit the page's box, not the screen. "
+                 "Tap 'Tap for full screen' on the iPad and run this again.")
     if args.save:
         rig = json.loads(RIG.read_text()) if RIG.exists() else {}
         rig["screen"] = {
