@@ -325,6 +325,16 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
      JPEG): corners recovered within 0.6 px, also with the bottom-right tag hidden as the arm would;
   3. during play, the scene camera tracks the lit game screen inside its black border (being built);
   4. the first-touch height from a touch-down on the test page at the start of each session.
+- **On the real screen (14:33):** all 5 tags found, fit error 0.4 px (two runs agreed within 0.04
+  px). The iPad had moved ~1 cm since the morning's colour-square calibration (corners 0.1-1.4
+  cm). Saved as the screen's corners.
+
+  ![aruco calibration](docs/img/19_aruco_calibration.jpg)
+
+- **The space-bar player's self-test (14:29):** 60 made-up presses like real play (single taps,
+  bursts of quick taps, 1-2 s holds): every press one touch. Key down to touch: 23 ms median
+  (18-30) from hover; 52 ms median (7-124) inside a quick burst, because a new press waits until
+  the last lift has cleared the glass (so each release registers) and then starts from above hover.
 
 ### Work split (14:10)
 - Felix asked for agents. Two build the software that doesn't need the arm: game perception

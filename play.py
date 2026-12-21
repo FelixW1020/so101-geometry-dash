@@ -344,11 +344,13 @@ def main() -> None:
             tapper.set_key(False)
             tapper.join(timeout=3)
         log("end")
-        try:
-            f, l, h, p = arm.tip_now()
-            arm.line_to(f, l, h + 3.0, p, tap.get("roll", level_roll()), label="up 3 cm, out of the way")
-        except Exception as e:  # noqa: BLE001
-            print(f"(could not lift at the end: {e})")
+        f, l, h, p = arm.tip_now()
+        for dz in (3.0, 2.0, 1.5):  # out of the way of hands on the iPad; 3 cm can be out of reach here
+            try:
+                arm.line_to(f, l, h + dz, p, tap.get("roll", level_roll()), label=f"up {dz:g} cm, out of the way")
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"(lift {dz:g} cm at the end: {e})")
         arm.bus.disconnect(disable_torque=False)
         for c in cams:
             c.stopping = True
