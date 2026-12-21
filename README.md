@@ -1,14 +1,14 @@
 # SO-101 plays Geometry Dash
 
 A low-cost SO-101 arm holds a stylus and plays Geometry Dash's first level (Stereo Madness) on an
-iPad. **Best so far: 78% of the level, autonomously** (21 Dec 2026): the first cube section in 10 of
-14 attempts, the first ship section in every full-level attempt, and most of the second cube
-section. It presses at times computed from the official level file and a simulation of the game's
-physics, and times them from what its camera sees.
+iPad. **On 21 Dec 2026 at 17:31 it completed the level by itself**: 95 presses computed from the
+official level file and a simulation of the game's physics, timed from what its camera sees, with
+one press adjusted by its own self-correction after an earlier death.
 
-[![best run](docs/img/23_first_section_frames.jpg)](docs/media/24_best_run_78pct.mp4)
+[![level complete](docs/img/27_level_complete_frames.jpg)](docs/media/26_level_complete.mp4)
 
-- **Videos:** [best run, 78%](docs/media/24_best_run_78pct.mp4) ·
+- **Videos:** [**level complete**](docs/media/26_level_complete.mp4) ·
+  [78% run](docs/media/24_best_run_78pct.mp4) ·
   [first section cleared](docs/media/22_first_section_clear.mp4) ·
   [first autonomous jumps](docs/media/20_autoplay_first_jumps.mp4) ·
   [the tap, tuned](docs/media/15_tap_test_B.mp4)
@@ -84,8 +84,9 @@ Everything from this folder after `source ~/so101/config.sh` (which sets `$PY`).
    off.
 7. **Calibrate the timing in the game:** `$PY autoplay.py --calibrate 1.0 --attempts 6` (prints the
    offset to use).
-8. **Play:** `$PY autoplay.py --key answer_key/full_v1_cube2_minus30.json --offset 0.275
-   --attempts 8 --record [--tune]`.
+8. **Play:** `$PY autoplay.py --key answer_key/completed_level.json --offset 0.275 --attempts 8
+   --record [--tune --tune-from 50]` (the key that completed the level). When the level is
+   completed the game stops restarting: end the run with Ctrl-C so the video is written.
 9. **Clip:** `$PY highlight.py runs/autoplay/<stamp> --attempt N --wrist runs/rec/<wrist>.mp4
    --name NAME --caption "..."`.
 

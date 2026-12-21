@@ -27,12 +27,16 @@ RUNS = [  # (label, death times in s)
      [50.43, 43.05, 46.51, 43.05, 54.12, 54.81, 54.71]),
     ("full key, second\ncube section\n30 ms earlier\n16:51",
      [54.69, 54.12, 54.68, 66.38, 59.00, 62.64]),
+    ("v4 key (refitted\njump), as is\nand 30 ms earlier\n17:19-17:26",
+     [48.82, 3.14, 43.05, 43.55, 14.87, 43.04, 36.22, 13.58, 13.63, 12.77, 54.67, 20.98]),
+    ("best key + self-\ncorrection from\npress 50\n17:29",
+     [54.69, 12.74, LEVEL_S]),
 ]
 SECTIONS = [(0, 25.66, "cube"), (25.66, 40.29, "ship"), (40.29, 73.61, "cube"), (73.61, LEVEL_S, "ship")]
 
 INK, INK2, BLUE, BAND, GRID = "#191919", "#666666", "#257de0", "#f2f2f2", "#e6e6e6"
 
-fig, ax = plt.subplots(figsize=(10, 5.6), dpi=150)
+fig, ax = plt.subplots(figsize=(11.5, 5.8), dpi=150)
 fig.patch.set_facecolor("white")
 for i, (a, b, name) in enumerate(SECTIONS):
     lo, hi = 100 * a / LEVEL_S, 100 * b / LEVEL_S
@@ -48,12 +52,13 @@ for k, (label, deaths) in enumerate(RUNS):
     ax.scatter(x, y, s=46, color=BLUE, edgecolor="white", linewidth=1.6, zorder=3)
     if y.max() > best[0]:
         best = (y.max(), x[np.argmax(y)], k)
-ax.annotate(f"best: {best[0]:.0f}%", (best[1], best[0]), xytext=(best[1] - 0.95, best[0] + 6),
-            fontsize=9.5, color=INK, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
+ax.annotate("LEVEL COMPLETE (17:31)" if best[0] >= 99.9 else f"best: {best[0]:.0f}%", (best[1], best[0]),
+            xytext=(best[1] - 1.9, best[0] - 4), fontsize=9.5, color=INK, fontweight="bold",
+            arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
 ax.set_xticks(range(len(RUNS)))
 ax.set_xticklabels([r[0] for r in RUNS], fontsize=8.3, color=INK)
 ax.set_xlim(-0.6, len(RUNS) - 0.45 + 0.55)
-ax.set_ylim(0, 100)
+ax.set_ylim(0, 104)
 ax.set_ylabel("where the attempt died, % of the level", fontsize=9.5, color=INK)
 ax.yaxis.grid(True, color=GRID, lw=0.8, zorder=1)
 ax.set_axisbelow(True)
@@ -64,8 +69,8 @@ ax.tick_params(axis="y", colors=INK2, labelsize=8.5, length=0)
 ax.tick_params(axis="x", length=0)
 ax.set_title("Stereo Madness on an iPad, played by the SO-101: how far each attempt got (21 Dec 2026)",
              fontsize=11, color=INK, loc="left", pad=12)
-fig.text(0.01, 0.01, "Each dot is one attempt. Death times from the camera; a few up to 0.7% high (the game waits "
-         "longer after a new best).", fontsize=7.8, color=INK2)
+fig.text(0.01, 0.01, "Each dot is one attempt; the dot at 100% finished the level. Death times from the camera; a few "
+         "up to 0.7% high (the game waits longer after a new best).", fontsize=7.8, color=INK2)
 fig.tight_layout(rect=(0, 0.03, 1, 1))
 out = Path(__file__).resolve().parent / "img" / "25_progress.png"
 fig.savefig(out, facecolor="white")

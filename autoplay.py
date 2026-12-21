@@ -103,11 +103,12 @@ class Tuner:
 
     SHIFTS = [0.03, -0.03, 0.06, -0.06, 0.09, -0.09, 0.12, -0.12]
 
-    def __init__(self, presses, log: "Log", path: Path):
+    def __init__(self, presses, log: "Log", path: Path, tune_from: int = 1):
         self.best = [list(p) for p in presses]
         self.current = [list(p) for p in presses]
         self.best_death, self.idx, self.k = -1.0, None, -1
         self.log, self.path = log, path
+        self.tune_from = tune_from - 1  # presses before this one are left alone (deaths there are noise)
 
     def blame(self, t_death: float) -> int:
         downs = [p[0] for p in self.current]
@@ -129,6 +130,10 @@ class Tuner:
         if improved:
             self.best_death, self.best = t_death, [list(p) for p in self.current]
         i = self.blame(t_death)
+        if i < self.tune_from:
+            self.log("tune", death=round(t_death, 3), best=round(self.best_death, 3), blamed=i, shift=None,
+                     note="before --tune-from: left alone")
+            return [tuple(p) for p in self.current], i, None
         self.k = 0 if (i != self.idx or improved) else (self.k + 1) % len(self.SHIFTS)
         self.idx = i
         self.current = [list(p) for p in self.best]
@@ -178,6 +183,7 @@ def main() -> None:
                     help="s added to each release: a touch registers ~52 ms after its command, a release ~10 ms "
                          "after its command, so without this every hold comes out ~42 ms short")
     ap.add_argument("--tune", action="store_true", help="learn the key from the deaths (needs --key)")
+    ap.add_argument("--tune-from", type=int, default=1, help="only adjust presses from this number on (1-based)")
     ap.add_argument("--horizon", type=float, default=10.0,
                     help="s the cube can run past the key's last press before a death reading is called a missed restart")
     ap.add_argument("--record", action="store_true")
@@ -226,7 +232,7 @@ def main() -> None:
         tapper.start()
         sched = Scheduler(tapper, log)
         sched.start()
-        tuner = Tuner(presses, log, out / "key_tuned.json") if args.tune else None
+        tuner = Tuner(presses, log, out / "key_tuned.json", args.tune_from) if args.tune else None
         t0_prev = None
         print(f"Watching for attempts (logging to {out}). Ctrl-C to stop.", flush=True)
 
@@ -281,7 +287,9 @@ def main() -> None:
                     elif tuner and t_death is not None:
                         presses, i_bl, sh = tuner.update(t_death)
                         print(f"  previous attempt died at {t_death:.2f} s (best {tuner.best_death:.2f} s); "
-                              + (f"trying press {i_bl + 1} shifted {sh * 1000:+.0f} ms" if sh is not None else "past the key's last press"), flush=True)
+                              + (f"trying press {i_bl + 1} shifted {sh * 1000:+.0f} ms" if sh is not None
+                                 else (f"press {i_bl + 1} is before --tune-from: left alone" if i_bl < len(presses)
+                                       else "past the key's last press")), flush=True)
                     t0_prev = t0
                     plan = []
                     for i, (td, tu) in enumerate(presses):

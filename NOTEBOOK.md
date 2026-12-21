@@ -8,24 +8,26 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 17:05 CT)
+## Where things stand (updated 21 Dec 2026, 17:55 CT)
 
-- **Goal:** the follower arm, holding a stylus, plays Geometry Dash's first level (Stereo Madness)
-  on an iPad. Score: % of the level reached.
-- **Best: 78% of the level, autonomously** ([clip](docs/media/24_best_run_78pct.mp4)). From a
-  computed answer key (95 presses), timed from the camera: the first cube section cleared in 10 of
-  14 attempts, the first ship section in every full-level attempt (13 of 13), the second cube
-  section partly.
+- **LEVEL COMPLETE (17:31).** The SO-101 played all of Stereo Madness by itself: 95 presses
+  computed from the official level file, timed from its scene camera's view of the attempt's
+  start, one press (55) moved 30 ms by its own self-correction after an earlier death.
+  [Video](docs/media/26_level_complete.mp4) · [the game's completion screen, from the wrist
+  camera](docs/img/28_level_complete_screen.jpg) · [the key](answer_key/completed_level.json)
 
   ![progress](docs/img/25_progress.png)
 
-- **Open:** a wall at 54.1 s (64%; press 54, the narrowest window, 79 ms) that half the attempts
-  still hit; the presses held through a landing at 12.3-13.5 s. Both point at the model's jump:
-  measured on video the real jump is ~15 ms shorter in the air than OpenGD's (417 vs 432 ms) and a
-  little higher. The agent is re-solving with the measured jump (v4).
+- **How reliable:** the first cube section was cleared in 10 of 14 attempts with its own key and in
+  all 13 full-level attempts with v2; the first ship section in every full-level attempt; the
+  second cube section is where most attempts still end (walls at 43 s and 54.1 s). One complete run
+  in 4 attempts of the final configuration; not yet measured over many attempts.
+- **Next, if continued:** repeat the winning key many times for a completion rate; the drift
+  (~0.4 ms per second of level) as a proper correction rather than a step; the learning pipeline
+  (model B) trained on recorded play, as the first plan intended.
 - **Changes to the plan:** space bar instead of leader-arm teleop; model A (ACT) dropped; Felix
-  asked for play from an answer key, so the arm plays from a key computed from the level file
-  (none exists online); the learning code (model B) is built but not yet trained.
+  asked for play from an answer key, so the arm plays from a key computed from the level file and
+  a simulation of the game (none exists online); the learning code is built but not yet trained.
 - The full plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## 21 Dec 2026
@@ -492,6 +494,65 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   v3 is the wrong direction. v4, re-solved for the measured jump, is being computed.
 - Still to check: in run 16:44 one attempt's frames at "54 s" show early-level scenery, so its
   start time was mis-read (the video has no dropped frames: 12,166 frames, 12,166 timestamps).
+
+### v4: the physics refitted to the video, and what the iPad said (17:05-17:30)
+- **v4** (agent): the cube jump refitted to the measured one (velocity 11.818, gravity 1.060 in
+  OpenGD's units, vs 11.180 and 0.958: 417 ms in the air, 2.24 blocks), both cube sections
+  re-centred for peaks 2.17-2.29 blocks (at 2.30 or more no jump clears the triple spike under the
+  hanging spikes, so the real peak is below that); every window at least 62 ms, 100% in simulation
+  at +/-30 ms. Its finding: with the refitted jump the old v2 key also survives 100%, so the jump
+  shape does not explain the iPad deaths; it suspected drift between the rig's clock and the game.
+- **The drift, measured** on the 16:44 recording (190 ground jumps, first frame showing the cube
+  rising minus the intended take-off): +34 ms in the first cube section, +41 ms in the second; a
+  trend of +0.43 ms per second of level (+19 ms by 45 s). Noisy (the detector gets confused when the
+  cube rests on platforms), but the size matches what moving the second cube section 30 ms earlier
+  fixed.
+- **v4 on the iPad was worse.** v4 as computed (6 attempts): 57.6, 3.7, 50.8, 51.4, 17.6, 50.8% -
+  the 43.0 s wall back (3 of 6) and two deaths in the first section. v4 with the second cube section
+  30 ms earlier (6 attempts): 42.8 (a ship death), 16.0, 16.1, 15.1, 64.5, 24.8% - four deaths in the
+  first section, around the slabs at 12.8-13.6 s. v2's first section had been cleared in all 13
+  full-level attempts. The refit was made from flat-ground jumps; the slab section evidently behaves
+  differently in the real game (landing rules, slab hitboxes), so the model's re-centring there
+  moved presses the wrong way. **Kept: v2's presses, with the second cube section 30 ms earlier.**
+- Next: self-correction on the real game, but only for presses 50 onward (`--tune-from 50`), so
+  random early deaths do not make it fiddle with the first section while the wall at 54.1 s
+  (press 54) is the real bottleneck.
+
+### LEVEL COMPLETE (17:29-17:45)
+- **The run:** the best key so far (v2, second cube section 30 ms earlier,
+  `answer_key/full_v1_cube2_minus30.json`) with self-correction limited to presses 50 onward
+  (`--tune-from 50`), 13 attempts planned:
+  1. died at 54.7 s, the wall (press 54/55). The corrector blamed press 55 (the death came 0.04 s
+     after its take-off time) and moved it **30 ms later**.
+  2. died at 12.7 s in the first section: before press 50, so left alone.
+  3. **completed the level** (started 17:31:00). The game then showed its completion screen and never
+     restarted, so the run sat waiting for an attempt that never came; I stopped it with Ctrl-C
+     (not a kill) so it could finish writing the video, and found the completion screen with the
+     wrist camera: *Level Complete - Attempts 809, Jumps 1439*, a star and 21 orbs, then "Stereo
+     Madness! Unlocked new icon!".
+- **The key that did it:** [answer_key/completed_level.json](answer_key/completed_level.json)
+  (95 presses: v2 + 25 ms, presses after 40.3 s 30 ms earlier, press 55 +30 ms). It mixes the two
+  fixes that came from the real game - the drift step and one learned press - over a key computed
+  in simulation from the level file.
+- **Checked on video**, frame by frame across the attempt (straightened scene camera): the first
+  spike at 1.6 s, the slabs at 13 s, the first ship flight 26-40 s, the second cube section, the
+  cube in the air between the hanging triple spike and the ground spikes at 54.3 s, the second ship
+  flight from 73.6 s, LEVEL COMPLETE at about 89 s:
+
+  ![complete](docs/img/27_level_complete_frames.jpg)
+
+- **Clip:** [docs/media/26_level_complete.mp4](docs/media/26_level_complete.mp4) - the
+  straightened game with the attempt clock and press markers (95 of 95 presses made), the scene
+  camera and the wrist camera, 91 s. The completion screen as the wrist camera saw it:
+
+  ![completion screen](docs/img/28_level_complete_screen.jpg)
+
+- What made it possible, in order: a tap that registers every time (taping the stylus solid, an
+  eased press, keeping a passive stylus out of the touch sensor's range between taps); a camera
+  clock that finds each attempt's start to ~2 ms from the scrolling "ATTEMPT" text; a key computed
+  from the level file and OpenGD's physics, with each press at the centre of its safe window; and
+  corrections measured on the real game (the offset, the release delay, the drift step, one press).
+  The simulation-only refinements (v3, v4) did worse on the iPad than the first key.
 
 ### Work split (14:10)
 - Felix asked for agents. Two build the software that doesn't need the arm: game perception
