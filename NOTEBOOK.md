@@ -15,9 +15,10 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   the arm and the wrist camera), learned from Felix's play. Score: % of the level reached.
 - **Working:** tap setting B (50 of 50 single touches at 56 ms +/- 3 ms, 13:40); ArUco screen
   calibration (`rig_check.py`, synthetic test only so far); safety limits on every touch-down.
-- **Problems open:** (1) since 13:45 the iPad registers no Pencil touches at all (finger touches
-  still register): Felix is checking the Pencil's connection; (2) a touch-down at 13:55 bent the
-  Pencil before stopping (fixed in the code: hard floor, load stop; see below): check it for damage.
+- **Problems open:** (1) the Pencil's battery ran out at ~13:45 (found 14:25; Felix is charging
+  it), after about two hours taped in the gripper: it has to come out to charge, so long sessions
+  need a battery check first and a mount that is quick to redo; (2) a touch-down at 13:55 bent the
+  Pencil before stopping (fixed in the code: hard floor, load stop; see below).
 - **Next:** Pencil working again, then a touch-down with the new limits, the space-bar player's
   self-test on the test page, and Felix's first Geometry Dash play through the arm.
 - **Changes to the plan:** Felix plays with the space bar, not the leader arm (the clean tap needs
@@ -252,6 +253,15 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   the median delay was 56 ms for the first ten taps and 58 ms for the last ten.
 - Setting B: `tap_test.py --hover 0.8 --press 0.4 --press-ms 60 --release-ms 80 --settle 0.6
   --settle-ms 100`. Results of tests 4-10: [docs/data/](docs/data/).
+- **Clips retaken 14:23-14:26** on the cleaned screen with the recharged, re-mounted Pencil (Felix
+  asked: the screen was dirty in the first pictures), short runs at 30 fps on both cameras:
+  [old timing](docs/media/16_retake_old_timing.mp4) (3 of 8 one touch: after the first tap the arm
+  settles back to about the first-touch height, so each press starts at the glass and bounces),
+  [settle only](docs/media/17_retake_settle.mp4) (6 of 8: the full-speed press bounces),
+  [eased press](docs/media/18_retake_eased_press.mp4) (8 of 8),
+  [setting B](docs/media/15_tap_test_B.mp4) (12 of 12, 39 ms +/- 3 ms). With the re-mount the
+  delays are shorter (the hover now sits nearer the glass); the spread is what matters. One run
+  stopped without its error being seen (I had filtered the output); re-run fine.
 
 ### Retakes after the screen was cleaned: no touches (13:50-13:53)
 - Felix cleaned the iPad's screen and asked for the pictures to be retaken, redoing the trials if
@@ -260,7 +270,8 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
 - The page was alive (it turned white on command from the Mac), and the screen finder put the iPad
   within 1 cm of where it was. The page log has 21 Pencil touches in full screen (11:35-12:13), 591
   out of full screen (12:13-13:45), and **none since 13:45**, while finger touches still register.
-  So the Pencil stopped registering at about the time the screen was cleaned. Cause still open.
+  So the Pencil stopped registering at about the time the screen was cleaned. **Cause (found
+  14:25): its battery was flat.** It had been tapping for about two hours.
 
 ### The touch-down that bent the Pencil (13:55)
 - To tell "Pencil not registering" from "Pencil landing off the screen", I ran a slow touch-down.
@@ -283,6 +294,22 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
 - **Smoother moves:** Felix asked why the motion wasn't smooth. Straight-line moves were 2 mm steps
   25 times a second at constant speed: each servo jumps to its new goal and stops, and gear
   stick-slip adds to it. They now ease in and out, in small steps 50 times a second.
+
+### Back with a charged Pencil: re-mount, and what the loads say (14:21)
+- The Pencil (USB-C, charged from the Mac: the Mac does not see it as a device, so its battery
+  level only shows on the iPad's Batteries widget) went back in the same way.
+- Touch-down as a re-mount (`--new-mount --max-drop 4.4`): touch with the tip point at 8.8 cm
+  (old mount 8.4), at the page's bottom edge; aimed at the ring: 0.2 cm off, first touch 8.54 cm.
+  (I announced the floor as 7.8 cm; the code put it at 7.31 cm because the descent started at
+  11.7 cm, not 12.2. It touched well above both. I quote the floor the code prints from now on.)
+- **Loads in free air** during the descent: within +/-2.6% of the start (the elbow flicks between
+  0 and +/-2.4% as its gears stick and slip). The 6% stop has about twice the noise as margin.
+- **Loads in contact** (stepping from hover to 4 mm past first touch, 0.4 s per step): no change
+  beyond the free-air noise (at most -2.4%), while the encoders put the tip point 5.5 mm *below*
+  the first-touch height. The Pencil and its tape flex: a press is a soft spring. Gentle on the
+  glass, but **the load stop cannot sense a light contact; it only catches gross pushes** like
+  13:55's. The hard floor (6 mm below the last first touch, about the depth every tap presses) is
+  what protects the Pencil when touches stop registering.
 
 ### Calibration against shift: ArUco tags (14:15)
 - Felix asked for a calibration that copes with the iPad shifting. What can shift: the iPad (moves
@@ -327,6 +354,7 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   gripper motor at ~49 C).
 - Whether the settle and the eased press work as well at other spots on the screen (tested only
   at the ring, bottom right of the page).
-- The load-stop threshold (6%): set before any real contact was traced with the new code.
-- Why the Pencil stopped registering at 13:45, and whether the bend damaged it.
+- How much push the load stop (6%) needs before it trips (it does not see light contact).
+- Whether the bend damaged the Pencil.
+- How long a charge lasts in this use (the first one ran out after ~2 h of tapping).
 - How the 80 ms command-to-touch delay combines with the cameras' own delay in the closed loop.
