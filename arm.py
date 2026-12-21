@@ -8,6 +8,7 @@
     $PY arm.py release                # open the jaws (take the stylus out)
     $PY arm.py free                   # gripper motor off (move the jaw by hand); the arm keeps holding
     $PY arm.py tip 20 -5 10 --pitch 30   # tip to 20 cm forward, 5 cm to the arm's right, 10 cm up
+    $PY arm.py lift 4                 # straight up 4 cm, tilt unchanged (negative: straight down)
     $PY arm.py park                   # fold and release the motors (take the stylus out first)
 
 The arm keeps holding after every command except `park`. Moves are slow (about 25 deg/s) and stop
@@ -175,30 +176,36 @@ class Arm:
         return float(xyz[0] - kin.PAN_X), float(xyz[1]), float(z - TABLE_Z), float(pitch)
 
     def line_to(self, fwd: float, left: float, height: float, pitch: float, roll: float | None = None,
-                step_cm: float = 0.2, step_deg: float = 1.0, rate: float = 25.0, label: str = "") -> np.ndarray:
+                speed_cm: float = 5.0, speed_deg: float = 25.0, rate: float = 50.0, label: str = "") -> np.ndarray:
         """Move the tip along a straight line while turning the pitch evenly (unlike a joint move,
         which can swing the tip, and anything it holds, well off the line). The whole path is
-        solved first; if any step is out of reach nothing moves."""
+        solved first; if any step is out of reach nothing moves. The motion eases in and out
+        (peak `speed_cm` / `speed_deg`) and is written `rate` times a second in small steps. (Until
+        21 Dec 14:10 it ran at constant speed in 2 mm steps 25 times a second, which looked jerky.)"""
         f0, l0, h0, p0 = self.tip_now()
         r0 = float(to_deg(self.goal)[4]) if roll is None else roll
-        n = int(max(1, np.ceil(max(np.linalg.norm([fwd - f0, left - l0, height - h0]) / step_cm,
-                                   abs(pitch - p0) / step_deg))))
+        dist = float(np.linalg.norm([fwd - f0, left - l0, height - h0]))
+        # an eased (smoothstep) move peaks at 1.5x its mean speed
+        dur = max(1.5 * dist / speed_cm, 1.5 * abs(pitch - p0) / speed_deg, 0.25)
+        n = int(max(2, np.ceil(dur * rate)))
         path, seed = [], None
         for k in range(1, n + 1):
-            s = k / n
+            u = k / n
+            s = u * u * (3 - 2 * u)
             q4 = solve(f0 + (fwd - f0) * s, l0 + (left - l0) * s, h0 + (height - h0) * s, p0 + (pitch - p0) * s, seed=seed)
             if q4 is None:
                 raise RuntimeError(f"line move ({label}) refused: step {k}/{n} is out of reach")
             seed = q4[1:]
             path.append(to_raw([*q4, r0], ARM))
         t0 = time.perf_counter()
+        check_every = max(1, int(rate / 5))
         for k, g in enumerate(path, 1):
             self.goal.update(g)
             try:
                 self.bus.sync_write("Goal_Position", self.goal, normalize=False)
             except Exception:  # noqa: BLE001
                 pass
-            if k % 10 == 0:
+            if k % check_every == 0:
                 now = self.raw()
                 behind = {j: now[j] - self.goal[j] for j in ARM if abs(now[j] - self.goal[j]) > BEHIND}
                 if behind:
@@ -256,7 +263,7 @@ def describe(arm: Arm) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["status", "handoff", "grip", "squeeze", "release", "free", "tip", "park"])
+    ap.add_argument("cmd", choices=["status", "handoff", "grip", "squeeze", "release", "free", "tip", "lift", "park"])
     ap.add_argument("xyz", nargs="*", type=float, help="for tip: forward left height (cm)")
     ap.add_argument("--pitch", type=float, default=0.0)
     ap.add_argument("--roll", type=float, default=None, help="wrist roll in deg (default: jaws close sideways)")
@@ -306,6 +313,13 @@ def main() -> None:
             if len(args.xyz) != 3:
                 sys.exit("tip needs: forward left height")
             arm.move_tip(*args.xyz, args.pitch, roll=args.roll)
+            describe(arm)
+        elif args.cmd == "lift":
+            if len(args.xyz) != 1 or not -5 <= args.xyz[0] <= 8:
+                sys.exit("lift needs one number of cm, -5 to 8 (negative goes down)")
+            f, l, h, p = arm.tip_now()
+            arm.line_to(f, l, h + args.xyz[0], p, level_roll() if args.roll is None else args.roll,
+                        label=f"straight {'up' if args.xyz[0] > 0 else 'down'} {abs(args.xyz[0]):g} cm")
             describe(arm)
         elif args.cmd == "park":
             if load_rig().get("stylus_held") and not args.force:

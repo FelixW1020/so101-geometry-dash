@@ -34,10 +34,17 @@ from arm import Arm, level_roll, load_rig, save_rig  # noqa: E402
 
 HOVER_CM = 0.8
 PRESS_CM = 0.25
-STEP_CM = 0.1
-RATE = 12            # descent steps per second (1.2 cm/s)
+STEP_CM = 0.025      # descent: 0.25 mm steps 50 times a second (1.25 cm/s; was 1 mm steps at 12 Hz,
+RATE = 50            # which moved the arm in visible jerks)
 GLASS_CM = 0.7       # the iPad's glass above the table, roughly
 JAW_CLEAR_CM = 2.0   # never bring jaws or wrist nearer the glass than this
+MAX_BELOW_CM = 0.6   # never aim the tip point more than this below the last measured first touch
+MAX_DROP_CM = 3.0    # with no first touch measured yet (new mount): at most this far below the start
+LOAD_JOINTS = ("shoulder_lift", "elbow_flex", "wrist_flex")
+LOAD_JUMP = 60       # 0.1% units: a load change this big from the free-air start means pushing on something
+# 21 Dec 13:55: with the Pencil not registering, a descent with only the jaw-clearance limit went 4.5 cm
+# past the glass and bent the Pencil before the "height stops falling" check tripped (the Pencil and its
+# tape gave way, so the arm kept sinking). The floor and the load check above are the fix.
 
 
 def screen_to_table(rig: dict):
@@ -61,12 +68,16 @@ def measured_height(arm: Arm) -> float:
     return float(kin.fk(d[:5])[0][1] - kin.TABLE_Z)
 
 
-def descend(arm: Arm, fwd, left, pitch, roll, h_start, events: page.Events):
-    """Straight down from h_start until a touch, a push without touch, or the clearance floor.
-    Returns (event or None, commanded tip height at the stop, reason)."""
+def descend(arm: Arm, fwd, left, pitch, roll, h_start, events: page.Events, floor_h: float, trace: list | None = None):
+    """Straight down from h_start until a touch, or one of three stops: the floor (`floor_h`, the
+    lowest tip-point height this descent may command), a load jump on the lifting joints, or the
+    measured height no longer following the command. Returns (event or None, commanded tip height
+    at the stop, reason). `trace` (if given) collects (goal h, measured h, loads) for tuning."""
     q = joints_for(fwd, left, h_start, pitch, roll)
     if q is None:
         return None, h_start, "no arm pose at the start of the descent"
+    if floor_h >= h_start:
+        return None, h_start, f"the start ({h_start:.1f} cm) is already at or below the floor ({floor_h:.1f} cm)"
     time.sleep(0.3)
     events.poll()  # drop reports from before this approach (e.g. chatter as the stylus left the glass)
     # Approach in straight lines: one line straight to the start if every step of it is reachable,
@@ -88,7 +99,8 @@ def descend(arm: Arm, fwd, left, pitch, roll, h_start, events: page.Events):
     early = [e for e in events.poll() if e.get("type") == "down"]
     if early:  # the stylus touched the glass while getting into position: the approach is wrong
         return None, h_start, f"the stylus touched the glass while moving into position (at {early[0]['x']:.2f}, {early[0]['y']:.2f})"
-    log = []
+    heights = []   # (goal h, measured h) every 12 steps (3 mm of goal travel)
+    base, jumps = [], 0
     h = h_start
     t0 = time.perf_counter()
     k = 0
@@ -96,6 +108,10 @@ def descend(arm: Arm, fwd, left, pitch, roll, h_start, events: page.Events):
     while True:
         h -= STEP_CM
         k += 1
+        if h < floor_h:
+            why = (f"reached the safety floor ({floor_h:.2f} cm) without a touch: the stylus is not registering, "
+                   f"or it has moved in the mount (then measure afresh with --new-mount)")
+            break
         q_next = joints_for(fwd, left, h, pitch, roll, seed=q[1:4])
         if q_next is None:
             why = "no arm pose below this height"
@@ -107,25 +123,62 @@ def descend(arm: Arm, fwd, left, pitch, roll, h_start, events: page.Events):
             break
         arm.goal.update(kin.to_raw(q, kin.ARM))
         arm.bus.sync_write("Goal_Position", arm.goal, normalize=False)
-        time.sleep(max(0.0, t0 + k / RATE - time.perf_counter()))
         for e in events.poll():
             if e.get("type") == "down":
                 return e, h, "touch"
-        if k % 3 == 0:
-            # A push shows as the measured height no longer falling while the goal keeps falling. (The
-            # arm always trails a moving goal by 0.3-0.5 cm at this speed, so the gap alone means nothing.)
-            log.append((round(h, 2), round(measured_height(arm), 3)))
-            if len(log) >= 5:
-                falls = [log[i - 1][1] - log[i][1] for i in (-2, -1)]
-                if all(f < 0.08 for f in falls):
-                    why = f"pressing on something but no touch registered (goal, measured: {log[-4:]})"
+        if k % 5 == 0:  # loads at 10 Hz: the first 6 readings (free air) are the baseline
+            load = arm.bus.sync_read("Present_Load", normalize=False, num_retry=2)
+            ld = {j: int(load[j]) for j in LOAD_JOINTS}
+            if trace is not None:
+                trace.append({"goal_h": round(h, 3), "loads": ld})
+            if len(base) < 6:
+                base.append(ld)
+            else:
+                ref = {j: float(np.median([b[j] for b in base])) for j in LOAD_JOINTS}
+                big = {j: ld[j] - ref[j] for j in LOAD_JOINTS if abs(ld[j] - ref[j]) > LOAD_JUMP}
+                jumps = jumps + 1 if big else 0
+                if jumps >= 2:
+                    why = f"pushing on something: load changed by {big} (0.1% units) with no touch registered"
                     break
+        if k % 12 == 0:
+            # A push also shows as the measured height no longer falling while the goal keeps falling.
+            # (The arm always trails a moving goal by a few mm at this speed, so the gap alone means nothing.)
+            heights.append((round(h, 2), round(measured_height(arm), 3)))
+            if trace is not None:
+                trace.append({"goal_h": round(h, 3), "measured_h": heights[-1][1]})
+            if len(heights) >= 5:
+                falls = [heights[i - 1][1] - heights[i][1] for i in (-2, -1)]
+                if all(f < 0.08 for f in falls):
+                    why = f"pressing on something but no touch registered (goal, measured: {heights[-4:]})"
+                    break
+        time.sleep(max(0.0, t0 + k / RATE - time.perf_counter()))
     # The arm trails its goal and touch reports take a few ms over Wi-Fi: a touch can arrive just after
-    # the loop stops (first probe, 21 Dec: touch 0.1 s after the last step). Wait for one.
+    # the loop stops (first probe, 21 Dec: touch 0.1 s after the last step). Wait for one. (The goal
+    # stays where the loop stopped, at most MAX_BELOW_CM under the last first touch.)
     late = events.wait(("down",), 0.6)
     if late:
         return late, h + STEP_CM, "touch (arrived as the descent stopped)"
     return None, h + STEP_CM, why
+
+
+def lift_clear(arm: Arm, roll: float, known: float | None) -> None:
+    """After a stop: straight up to at least 1.5 cm above the last first-touch height (and 2 cm above
+    the stop), so the stylus cannot be left pressing; smaller lifts if the arm can't reach that."""
+    f_, l_, h_, p_ = arm.tip_now()
+    target = max(h_ + 2.0, (known if known is not None else h_) + 1.5)
+    for t in (target, h_ + 1.5, h_ + 1.0):
+        try:
+            arm.line_to(f_, l_, t, p_, roll, label="lift clear")
+            return
+        except RuntimeError as ex:
+            if "refused" not in str(ex):
+                raise
+    raise RuntimeError("could not lift clear: lift the arm by hand-guided command (`arm.py lift 1`)")
+
+
+def save_trace(trace: list, why: str) -> None:
+    out = HERE / "runs" / f"descent_{time.strftime('%H%M%S')}.json"
+    out.write_text(json.dumps({"why": why, "load_jump": LOAD_JUMP, "trace": trace}))
 
 
 def commanded_tip(arm: Arm):
@@ -144,6 +197,9 @@ def main() -> None:
     ap.add_argument("--probe", action="store_true", help="only measure where the stylus tip lands, from here")
     ap.add_argument("--tries", type=int, default=4)
     ap.add_argument("--lift", type=float, default=0.0, help="probe: first lift straight up this many cm")
+    ap.add_argument("--new-mount", action="store_true",
+                    help="the stylus was re-mounted: ignore the last first-touch height; the probe may go --max-drop below its start")
+    ap.add_argument("--max-drop", type=float, default=MAX_DROP_CM)
     args = ap.parse_args()
 
     rig = load_rig()
@@ -164,18 +220,26 @@ def main() -> None:
         arm.start()
         arm.check_heat()
         stylus = rig.get("stylus")
+        known = stylus.get("h_touch") if stylus and stylus.get("pitch") == args.pitch and not args.new_mount else None
+        trace: list = []
         if args.probe or not stylus or stylus.get("pitch") != args.pitch:
             # 1. Probe: straight down from where the arm is, to see where the stylus tip lands.
-            if args.lift > 0:  # start from the same height every time (gear friction leaves the arm where it came from)
-                f_, l_, h_, p_ = arm.tip_now()
-                arm.line_to(f_, l_, h_ + args.lift, p_, roll, label="up")
+            f_, l_, h_, p_ = arm.tip_now()
+            lift = args.lift
+            if known is not None and h_ + lift < known + 1.5:  # the load check needs ~1 cm of free air first
+                lift = known + 2.0 - h_
+            if lift > 0:  # start from the same height every time (gear friction leaves the arm where it came from)
+                arm.line_to(f_, l_, h_ + lift, p_, roll, label="up")
             fwd0, left0, h0, _ = commanded_tip(arm)
+            floor_h = known - MAX_BELOW_CM if known is not None else h0 - args.max_drop
+            print(f"Floor: the tip point goes no lower than {floor_h:.2f} cm "
+                  f"({'last first touch ' + format(known, '.2f') + ' cm - ' + str(MAX_BELOW_CM) if known is not None else 'new mount: start - ' + str(args.max_drop)})")
             print(f"Probe: tip point at {fwd0:.1f} fwd, {left0:+.1f} left, {h0:.1f} cm up; lowering at pitch {args.pitch:.0f}, roll {roll:.0f}")
-            e, h, why = descend(arm, fwd0, left0, args.pitch, roll, h0, events)
+            e, h, why = descend(arm, fwd0, left0, args.pitch, roll, h0, events, floor_h, trace)
+            save_trace(trace, why)
             if e is None:
-                f_, l_, h_, p_ = arm.tip_now()
-                arm.line_to(f_, l_, h_ + 2.0, p_, roll, label="lift")
-                sys.exit(f"Probe stopped at tip-point height {h:.1f} cm: {why}. Lifted 2 cm, holding.")
+                lift_clear(arm, roll, known)
+                sys.exit(f"Probe stopped at tip-point height {h:.2f} cm: {why}. Lifted clear, holding.")
             got = to_table(e["x"], e["y"])
             pan = np.arctan2(left0, fwd0)
             d = got - np.array([fwd0, left0])
@@ -214,11 +278,11 @@ def main() -> None:
         arm.line_to(cur[0], cur[1], max(h_start, cur[2]), cur[3], roll, label="up")
         arm.line_to(fwd, left, max(h_start, cur[2]), args.pitch, roll, label="over the ring")
         for attempt in range(1, args.tries + 1):
-            e, h, why = descend(arm, fwd, left, args.pitch, roll, h_start, events)
+            e, h, why = descend(arm, fwd, left, args.pitch, roll, h_start, events, stylus["h_touch"] - MAX_BELOW_CM, trace)
+            save_trace(trace, why)
             if e is None:
-                f_, l_, h_, p_ = arm.tip_now()
-                arm.line_to(f_, l_, h_ + 2.0, p_, roll, label="lift")
-                sys.exit(f"Stopped at tip-point height {h:.1f} cm: {why}. Lifted 2 cm and holding.")
+                lift_clear(arm, roll, stylus["h_touch"])
+                sys.exit(f"Stopped at tip-point height {h:.2f} cm: {why}. Lifted clear, holding.")
             got = to_table(e["x"], e["y"])
             miss = target - got
             print(f"try {attempt}: touch at ({e['x']:.3f}, {e['y']:.3f}) with the tip point at {h:.2f} cm; "

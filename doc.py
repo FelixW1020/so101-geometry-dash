@@ -159,20 +159,18 @@ def clip(name: str, scene_path: str, wrist_path: str | None, caption: str, room:
 
 
 def record(name: str, seconds: float) -> list[Path]:
-    """Both cameras through ffmpeg at their native rates (scene 1280x720 runs at 10 fps in this
-    mode; wrist 640x480 at 30)."""
+    """Both cameras at 1280x720, 30 fps, through OpenCV (cams.py). (Until 21 Dec 13:50 this used
+    ffmpeg, which got only 10 fps from the scene camera, and the wrist camera's 640x480 crop.)"""
+    sys.path.insert(0, str(HERE))
+    from cams import record as rec
+    from snap import camera_indices
     REC.mkdir(parents=True, exist_ok=True)
-    outs, procs = [], []
-    for cam, dev, size, rate in (("scene", "Astra Pro HD Camera", "1280x720", "3M"), ("wrist", "USB2.0_CAM1", "640x480", "2M")):
-        p = REC / f"{name}_{cam}.mp4"
-        procs.append(subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "avfoundation",
-                                       "-framerate", "30", "-video_size", size, "-i", f"{dev}:none", "-t", str(seconds),
-                                       "-c:v", "h264_videotoolbox", "-b:v", rate, str(p)],
-                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        outs.append(p)
-    for pr in procs:
-        pr.wait()
-    return outs
+    paths = {cam: REC / f"{name}_{cam}.mp4" for cam in ("scene", "wrist")}
+    times = rec(paths, camera_indices(), seconds)
+    for cam, t in times.items():
+        if len(t) > 1:
+            print(f"{cam}: {len(t)} frames, {len(t) / (t[-1] - t[0]):.1f} fps", file=sys.stderr)
+    return list(paths.values())
 
 
 def main() -> None:

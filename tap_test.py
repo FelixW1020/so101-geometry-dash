@@ -116,6 +116,7 @@ def main() -> None:
     ap.add_argument("--press", type=float, default=0.25, help="cm past first touch")
     ap.add_argument("--hold", type=float, default=0.12, help="seconds the press goal is held")
     ap.add_argument("--release-ms", type=float, default=80, help="ramp the lift-off over this long (0 = one step)")
+    ap.add_argument("--max-misses", type=int, default=3, help="stop after this many taps in a row with no touch")
     ap.add_argument("--press-ms", type=float, default=0, help="ramp the press over this long (0 = one step at full motor speed)")
     ap.add_argument("--settle", type=float, default=0.6, help="cm to lift past hover before coming down to it (0 = straight to hover)")
     ap.add_argument("--settle-ms", type=float, default=100, help="how long the come-down to hover takes")
@@ -130,6 +131,8 @@ def main() -> None:
     arm = Arm()
     rows = []
     log_start = page.LOG.stat().st_size
+    events = page.Events()
+    misses = 0
     try:
         arm.start()
         arm.check_heat()
@@ -155,7 +158,15 @@ def main() -> None:
             rows.append({"i": i, "t_cmd": t_cmd, "t_rel": t_rel, "h_meas": round(h_meas, 3)})
             if i % 10 == 9:
                 arm.check_heat()
-            time.sleep(random.uniform(0.45, 0.75))
+            pause_end = time.time() + random.uniform(0.45, 0.75)
+            time.sleep(0.3)  # touch reports arrive within ~0.15 s
+            touched = any(e.get("type") == "down" for e in events.poll())
+            misses = 0 if touched else misses + 1
+            if misses >= args.max_misses:
+                print(f"\n{misses} taps in a row registered no touch: stopping. Is the stylus connected to the "
+                      f"iPad, the page open, and the stylus where it was (slow touch-down: tap_setup.py --probe)?")
+                break
+            time.sleep(max(0.0, pause_end - time.time()))
     except KeyboardInterrupt:
         print("\nStopped.")
     finally:

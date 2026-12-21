@@ -25,7 +25,9 @@
   #go { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 3vh 5vh;
     font-size: 3vh; color: #000; background: #fff; border-radius: 2vh; border: 0; }
   body.touching #stage { background: #fff; }
-  body.white #stage { background: #fff; }
+  body.white #stage, body.aruco #stage { background: #fff; }
+  .tag { position: absolute; }
+  .tag svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
 </style>
 </head>
 <body>
@@ -34,6 +36,7 @@
   <div class="corner" id="tl"></div><div class="corner" id="tr"></div>
   <div class="corner" id="br"></div><div class="corner" id="bl"></div>
   <div id="target" hidden></div>
+  <div id="tags"></div>
   <div id="info"></div>
 </div>
 <button id="go">Tap for full screen</button>
@@ -43,7 +46,34 @@
 //   tap     : black, turns white while anything touches the glass
 //   target  : tap mode plus a ring at (x, y), fractions of the screen from the top-left
 //   white   : all white (glare and exposure check)
+//   aruco   : white, with five ArUco tags (4x4_50, ids 0-4: corners clockwise from top-left, then
+//             the centre); the page reports where it drew them, so the Mac can fit the screen's
+//             exact position in the camera picture from every tag corner it finds
 const $ = (id) => document.getElementById(id);
+// ArUco DICT_4X4_50 ids 0-4 as 6x6 cells, black border included (1 = black), from OpenCV.
+const TAGS = ["111111101001110101111001111011111111", "111111111111100001101101101011111111", "111111111001111001111011100101111111", "111111101101101101110111110011111111", "111111110101110111101101100011111111"];
+const TAG_SIZE = 0.26, TAG_MARGIN = 0.03;  // fractions of the page height
+
+function drawTags() {
+  const box = $("tags");
+  box.innerHTML = "";
+  const H = innerHeight, W = innerWidth, S = Math.round(TAG_SIZE * H), M = Math.round(TAG_MARGIN * H);
+  const spots = [[M, M], [W - M - S, M], [W - M - S, H - M - S], [M, H - M - S],
+                 [Math.round((W - S) / 2), Math.round((H - S) / 2)]];
+  const placed = [];
+  spots.forEach(([x, y], id) => {
+    let rects = "";
+    for (let k = 0; k < 36; k++) if (TAGS[id][k] === "1") rects += `<rect x="${k % 6}" y="${Math.floor(k / 6)}" width="1.02" height="1.02"/>`;
+    const d = document.createElement("div");
+    d.className = "tag";
+    Object.assign(d.style, { left: x + "px", top: y + "px", width: S + "px", height: S + "px" });
+    d.innerHTML = `<svg viewBox="0 0 6 6" preserveAspectRatio="none">${rects}</svg>`;
+    box.appendChild(d);
+    placed.push({ id, x, y });
+  });
+  post([{ type: "aruco", w: W, h: H, size: S, markers: placed,
+          full: !!(document.fullscreenElement || document.webkitFullscreenElement) }]);
+}
 let mode = "markers", seq = -1, count = 0, down = 0;
 let offset = null, bestRtt = Infinity;
 const samples = [];
@@ -57,6 +87,8 @@ function apply(s) {
   const corners = mode === "markers";
   for (const id of ["tl", "tr", "br", "bl", "frame"]) $(id).hidden = !corners;
   document.body.classList.toggle("white", mode === "white");
+  document.body.classList.toggle("aruco", mode === "aruco");
+  if (mode === "aruco") drawTags(); else $("tags").innerHTML = "";
   const t = $("target");
   t.hidden = mode !== "target";
   if (mode === "target") { t.style.left = (100 * (s.x ?? 0.15)) + "%"; t.style.top = (100 * (s.y ?? 0.2)) + "%"; }
@@ -64,7 +96,7 @@ function apply(s) {
 }
 
 function info() {
-  $("info").textContent = mode === "markers" ? "" :
+  $("info").textContent = (mode === "markers" || mode === "aruco") ? "" :
     `${mode}  touches ${count}  clock ${offset === null ? "syncing" : "ok"} (${bestRtt.toFixed(0)} ms)`;
 }
 
@@ -101,7 +133,7 @@ function onPointer(e) {
   const tPage = performance.timeOrigin + e.timeStamp;
   if (e.type === "pointerdown") { down++; count++; }
   else down = Math.max(0, down - 1);
-  document.body.classList.toggle("touching", down > 0 && mode !== "markers");
+  document.body.classList.toggle("touching", down > 0 && mode !== "markers" && mode !== "aruco");
   info();
   post([{ type: e.type.replace("pointer", ""), id: e.pointerId, kind: e.pointerType, pressure: e.pressure,
     x: e.clientX / innerWidth, y: e.clientY / innerHeight, t_page: tPage,
@@ -121,7 +153,7 @@ $("go").addEventListener("click", async () => {
   $("go").hidden = true;
   setTimeout(() => post([screenInfo()]), 800);
 });
-addEventListener("resize", () => post([screenInfo()]));
+addEventListener("resize", () => { post([screenInfo()]); if (mode === "aruco") drawTags(); });
 
 post([screenInfo()]);
 poll();

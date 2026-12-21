@@ -8,19 +8,21 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 13:50 CT)
+## Where things stand (updated 21 Dec 2026, 14:20 CT)
 
 - **Goal:** the follower arm, holding an Apple Pencil, plays Geometry Dash's first level (Stereo
   Madness) on an iPad, using only its two cameras (the hand-video project's scene camera facing
-  the arm and the wrist camera), learned from teleoperated play. Score: % of the level reached.
-- **Working:** screen found from the test page (`rig_check.py`); the Pencil taped to the jaws
-  (tape round the jaws and the Pencil together), tip ~9 cm past the fingertips, gripper pointing
-  65 deg down; tap spot hit to 0.1 cm (`tap_setup.py`). **Taps are clean: 50 of 50 one single
-  touch, 56 ms +/- 3 ms from command to touch, no drift, no creep after 10 presses of 1.5 s**
-  (tap setting B, below).
-- **Problems open:** none for tapping.
-- **Next:** Geometry Dash on the iPad, seen through both cameras; then the progress reader and
-  the recorder for play data.
+  the arm and the wrist camera), learned from Felix's play. Score: % of the level reached.
+- **Working:** tap setting B (50 of 50 single touches at 56 ms +/- 3 ms, 13:40); ArUco screen
+  calibration (`rig_check.py`, synthetic test only so far); safety limits on every touch-down.
+- **Problems open:** (1) since 13:45 the iPad registers no Pencil touches at all (finger touches
+  still register): Felix is checking the Pencil's connection; (2) a touch-down at 13:55 bent the
+  Pencil before stopping (fixed in the code: hard floor, load stop; see below): check it for damage.
+- **Next:** Pencil working again, then a touch-down with the new limits, the space-bar player's
+  self-test on the test page, and Felix's first Geometry Dash play through the arm.
+- **Changes to the plan:** Felix plays with the space bar, not the leader arm (the clean tap needs
+  the eased press and the settle, and the game needs ~50 ms timing); model A (ACT on joint targets)
+  is dropped; two agents build the perception and learning code (below).
 - The full plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## 21 Dec 2026
@@ -251,6 +253,58 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
 - Setting B: `tap_test.py --hover 0.8 --press 0.4 --press-ms 60 --release-ms 80 --settle 0.6
   --settle-ms 100`. Results of tests 4-10: [docs/data/](docs/data/).
 
+### Retakes after the screen was cleaned: no touches (13:50-13:53)
+- Felix cleaned the iPad's screen and asked for the pictures to be retaken, redoing the trials if
+  needed. Four short runs (tests 4, 5, 6 and B again, 36 taps, recorded at 30 fps on both cameras)
+  registered **no touches at all**.
+- The page was alive (it turned white on command from the Mac), and the screen finder put the iPad
+  within 1 cm of where it was. The page log has 21 Pencil touches in full screen (11:35-12:13), 591
+  out of full screen (12:13-13:45), and **none since 13:45**, while finger touches still register.
+  So the Pencil stopped registering at about the time the screen was cleaned. Cause still open.
+
+### The touch-down that bent the Pencil (13:55)
+- To tell "Pencil not registering" from "Pencil landing off the screen", I ran a slow touch-down.
+  It stopped on a touch report, with two backups: the measured height no longer following the
+  command, and the jaws kept 2 cm off the glass. With nothing registering, the Pencil and its tape
+  gave way as the arm pushed, so the measured height kept falling, and the first backup tripped
+  only with the tip point **4.5 cm below** the first-touch height. The jaw limit protects the jaws,
+  not a Pencil 9 cm out. **The Pencil bent** (Felix saw it), and the arm was left still aimed below
+  the glass, pressing, its tilt pushed from 65 to 76 deg, until I lifted it 6 cm when Felix said
+  "please go back".
+- **Fixes (`tap_setup.py`, `tap_test.py`):**
+  - a hard floor: a touch-down never aims the tip point more than 6 mm below the last measured
+    first touch; after a re-mount (`--new-mount`) at most `--max-drop` (3 cm) below its start;
+  - a load stop: the lifting joints' loads are read 10 times a second, and a change of 6% from the
+    free-air start, twice running, stops the descent (the threshold still has to be checked against
+    real touches; every descent's trace is saved in runs/ for that);
+  - after any stop without a touch, the arm lifts to at least 1.5 cm above the last first touch;
+  - finer descent steps: 0.25 mm 50 times a second (was 1 mm 12 times a second);
+  - the tap test stops after 3 taps in a row with no touch (the retakes tapped 36 times into nothing).
+- **Smoother moves:** Felix asked why the motion wasn't smooth. Straight-line moves were 2 mm steps
+  25 times a second at constant speed: each servo jumps to its new goal and stops, and gear
+  stick-slip adds to it. They now ease in and out, in small steps 50 times a second.
+
+### Calibration against shift: ArUco tags (14:15)
+- Felix asked for a calibration that copes with the iPad shifting. What can shift: the iPad (moves
+  the tap spot sideways and the screen area the camera reads; ~1 cm only matters near the edges),
+  the Pencil in its mount (moves the first-touch height: a few mm decide between a missed tap and
+  pressing hard), the cameras (everything the camera measures).
+- What was built and planned:
+  1. a corner stop for the iPad: two cardboard strips taped to the table (Felix's to make);
+  2. **ArUco tags on the test page** (new `aruco` mode: five 4x4 tags on white, ids 0-4, corners
+     then centre; the page reports where it drew them). `rig_check.py` fits a homography to every
+     tag corner it finds and reports how far the screen has moved since its corners were saved.
+     Synthetic test (the page warped into the camera's view at the measured corners, blurred, noisy,
+     JPEG): corners recovered within 0.6 px, also with the bottom-right tag hidden as the arm would;
+  3. during play, the scene camera tracks the lit game screen inside its black border (being built);
+  4. the first-touch height from a touch-down on the test page at the start of each session.
+
+### Work split (14:10)
+- Felix asked for agents. Two build the software that doesn't need the arm: game perception
+  (rectifying the screen, tracking shift, reading the progress bar, splitting attempts) and
+  learning (dataset from play sessions, a small when-to-press model, a live runner with replay).
+  The arm and cameras stay with one driver (me), with every move announced.
+
 ### Other events
 - **12:04, the Dell dock dropped every device** for a few seconds; all came back with new USB IDs.
   The arm kept holding its pose (its motors run on their own 12 V supply). Cause unknown.
@@ -273,4 +327,6 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   gripper motor at ~49 C).
 - Whether the settle and the eased press work as well at other spots on the screen (tested only
   at the ring, bottom right of the page).
+- The load-stop threshold (6%): set before any real contact was traced with the new code.
+- Why the Pencil stopped registering at 13:45, and whether the bend damaged it.
 - How the 80 ms command-to-touch delay combines with the cameras' own delay in the closed loop.
