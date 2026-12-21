@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SO-101 tap test</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden;
+    touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; font-family: -apple-system, system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  .corner { position: absolute; width: 17vh; height: 17vh; }
+  #tl { left: 0; top: 0; background: #ff2020; }
+  #tr { right: 0; top: 0; background: #20ff20; }
+  #br { right: 0; bottom: 0; background: #2040ff; }
+  #bl { left: 0; bottom: 0; background: #ffff20; }
+  #frame { position: absolute; inset: 0; border: 0.6vh solid #fff; box-sizing: border-box; }
+  #target { position: absolute; width: 8vh; height: 8vh; margin: -4vh 0 0 -4vh; border-radius: 50%;
+    border: 0.5vh solid #00e0ff; box-sizing: border-box; }
+  #target::after { content: ""; position: absolute; left: 50%; top: 50%; width: 1vh; height: 1vh;
+    margin: -0.5vh 0 0 -0.5vh; background: #00e0ff; border-radius: 50%; }
+  #info { position: absolute; left: 50%; bottom: 2vh; transform: translateX(-50%); color: #555;
+    font-size: 1.6vh; white-space: nowrap; }
+  #go { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 3vh 5vh;
+    font-size: 3vh; color: #000; background: #fff; border-radius: 2vh; border: 0; }
+  body.touching #stage { background: #fff; }
+  body.white #stage { background: #fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame"></div>
+  <div class="corner" id="tl"></div><div class="corner" id="tr"></div>
+  <div class="corner" id="br"></div><div class="corner" id="bl"></div>
+  <div id="target" hidden></div>
+  <div id="info"></div>
+</div>
+<button id="go">Tap for full screen</button>
+<script>
+// What the page shows is set from the Mac (POST /state); the page only reports touches.
+//   markers : four coloured corners + white frame, so the scene camera can find the screen
+//   tap     : black, turns white while anything touches the glass
+//   target  : tap mode plus a ring at (x, y), fractions of the screen from the top-left
+//   white   : all white (glare and exposure check)
+const $ = (id) => document.getElementById(id);
+let mode = "markers", seq = -1, count = 0, down = 0;
+let offset = null, bestRtt = Infinity;
+const samples = [];
+
+function post(events) {
+  fetch("/ev", { method: "POST", body: JSON.stringify({ events }), keepalive: true }).catch(() => {});
+}
+
+function apply(s) {
+  mode = s.mode || "markers";
+  const corners = mode === "markers";
+  for (const id of ["tl", "tr", "br", "bl", "frame"]) $(id).hidden = !corners;
+  document.body.classList.toggle("white", mode === "white");
+  const t = $("target");
+  t.hidden = mode !== "target";
+  if (mode === "target") { t.style.left = (100 * (s.x ?? 0.15)) + "%"; t.style.top = (100 * (s.y ?? 0.2)) + "%"; }
+  info();
+}
+
+function info() {
+  $("info").textContent = mode === "markers" ? "" :
+    `${mode}  touches ${count}  clock ${offset === null ? "syncing" : "ok"} (${bestRtt.toFixed(0)} ms)`;
+}
+
+async function poll() {
+  try {
+    const s = await (await fetch("/state", { cache: "no-store" })).json();
+    if (s.seq !== seq) { seq = s.seq; apply(s); }
+  } catch {}
+  setTimeout(poll, 250);
+}
+
+async function sync() {
+  try {
+    const t0 = performance.now();
+    const j = await (await fetch("/time", { cache: "no-store" })).json();
+    const t1 = performance.now();
+    samples.push({ rtt: t1 - t0, off: j.t - (performance.timeOrigin + (t0 + t1) / 2) });
+    if (samples.length > 30) samples.shift();
+    const best = samples.reduce((a, b) => (b.rtt < a.rtt ? b : a));
+    offset = best.off; bestRtt = best.rtt;
+    info();
+  } catch {}
+  setTimeout(sync, 1000);
+}
+
+function screenInfo() {
+  return { type: "info", w: innerWidth, h: innerHeight, sw: screen.width, sh: screen.height,
+    dpr: devicePixelRatio, full: !!(document.fullscreenElement || document.webkitFullscreenElement) };
+}
+
+function onPointer(e) {
+  if (e.target === $("go")) return;  // let the button's click through (full screen needs it)
+  e.preventDefault();
+  const tPage = performance.timeOrigin + e.timeStamp;
+  if (e.type === "pointerdown") { down++; count++; }
+  else down = Math.max(0, down - 1);
+  document.body.classList.toggle("touching", down > 0 && mode !== "markers");
+  info();
+  post([{ type: e.type.replace("pointer", ""), id: e.pointerId, kind: e.pointerType, pressure: e.pressure,
+    x: e.clientX / innerWidth, y: e.clientY / innerHeight, t_page: tPage,
+    t_mac: offset === null ? null : tPage + offset, rtt: bestRtt, n: count, mode }]);
+}
+
+for (const t of ["pointerdown", "pointerup", "pointercancel"]) document.addEventListener(t, onPointer, { passive: false });
+for (const t of ["gesturestart", "gesturechange", "touchmove", "contextmenu"])
+  document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+
+$("go").addEventListener("click", async () => {
+  const el = document.documentElement;
+  try {
+    if (el.requestFullscreen) await el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } catch {}
+  $("go").hidden = true;
+  setTimeout(() => post([screenInfo()]), 800);
+});
+addEventListener("resize", () => post([screenInfo()]));
+
+post([screenInfo()]);
+poll();
+sync();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Working output: snapshots, logs, test results, raw recordings. Pictures chosen for the write-up
+# are copied (with the shipping-box barcodes blurred) into docs/.
+runs/
+# Datasets and models live outside the repo (~/so101/data, ~/so101/models).
