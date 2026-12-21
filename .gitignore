@@ -6,3 +6,6 @@ __pycache__/
 # are copied (with the shipping-box barcodes blurred) into docs/.
 runs/
 # Datasets and models live outside the repo (~/so101/data, ~/so101/models).
+
+# the game's own level data: fetched from its public source (see answer_key/README.md), not redistributed
+answer_key/*.gmd

@@ -1,0 +1,2923 @@
+{
+ "level": "Stereo Madness",
+ "status": "v4: full level, model time. Cube jump fitted to the iPad video (air 417 ms, peak 2.24 blocks); both cube sections centred over peak 2.17-2.32 blocks and air 413-421 ms; ship sections as in v2/v3.",
+ "speed_units_per_s": 311.5801,
+ "time_reference": "MODEL time: t = 0 with the cube's centre at x = 0. t_down / t_up = when the game should register the touch / release (the take-off for a jump from the ground). The rig adds its measured clock offset (+0.025 s on 21 Dec).",
+ "time_offset_s": 0.0,
+ "rig_offset_measured_s": 0.025,
+ "window_definition": "window: earliest/latest t_down (whole touch moved, other presses fixed) that still survives the section; for cube presses the intersection over the jump-strength variants (peak 2.17-2.32 blocks in section 1, 2.17-2.29 in section 3; air 413-421 ms), window_nominal_240hz = the fitted jump alone.",
+ "units": "30 units = 1 block; x = model position of the player's centre at t_down",
+ "presses": [
+  {
+   "n": 1,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 1.4771,
+   "t_up": 1.5971,
+   "window": [
+    1.3625,
+    1.5917
+   ],
+   "window_ms": 229.2,
+   "x": 460.2,
+   "note": "jump from x 462: over 1 spike at x 525, lands on the ground at x 592 (same height)",
+   "release_window": [
+    1.575,
+    2.7417
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    1.3583,
+    1.5917
+   ],
+   "window_60hz": [
+    1.3333,
+    1.5833
+   ]
+  },
+  {
+   "n": 2,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 2.9792,
+   "t_up": 3.0992,
+   "window": [
+    2.9,
+    3.0583
+   ],
+   "window_ms": 158.3,
+   "x": 928.2,
+   "note": "jump from x 930: over 2 spikes at x 975-1005, lands on the ground at x 1059 (same height)",
+   "release_window": [
+    3.075,
+    4.2417
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    2.8958,
+    3.0583
+   ],
+   "window_60hz": [
+    2.8667,
+    3.0667
+   ]
+  },
+  {
+   "n": 3,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 4.4792,
+   "t_up": 4.5992,
+   "window": [
+    4.3833,
+    4.575
+   ],
+   "window_ms": 191.7,
+   "x": 1395.6,
+   "note": "jump from x 1397: over 2 spikes at x 1455-1485, lands on a surface 1 block up at x 1510 (up 1 block)",
+   "release_window": [
+    4.575,
+    4.85
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    4.3792,
+    4.575
+   ],
+   "window_60hz": [
+    4.3667,
+    4.5667
+   ]
+  },
+  {
+   "n": 4,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 4.8521,
+   "t_up": 4.9721,
+   "window": [
+    4.7292,
+    4.975
+   ],
+   "window_ms": 245.8,
+   "x": 1511.8,
+   "note": "jump from x 1514: over a pit, lands on a surface 2 blocks up at x 1627 (up 1 block)",
+   "release_window": [
+    4.95,
+    5.2375
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    4.725,
+    4.9792
+   ],
+   "window_60hz": [
+    4.7333,
+    4.95
+   ]
+  },
+  {
+   "n": 5,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 5.2417,
+   "t_up": 5.3617,
+   "window": [
+    5.1042,
+    5.3792
+   ],
+   "window_ms": 275.0,
+   "x": 1633.2,
+   "note": "jump from x 1634: over a pit, lands on a surface 3 blocks up at x 1747 (up 1 block)",
+   "release_window": [
+    5.3375,
+    6.8625
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    5.1,
+    5.3792
+   ],
+   "window_60hz": [
+    5.1167,
+    5.3833
+   ]
+  },
+  {
+   "n": 6,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 7.4958,
+   "t_up": 7.6158,
+   "window": [
+    7.4292,
+    7.5625
+   ],
+   "window_ms": 133.3,
+   "x": 2335.6,
+   "note": "jump from x 2337: over 2 spikes at x 2385-2415, lands on the ground at x 2467 (same height)",
+   "release_window": [
+    7.5917,
+    8.0125
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    7.425,
+    7.5625
+   ],
+   "window_60hz": [
+    7.4,
+    7.55
+   ]
+  },
+  {
+   "n": 7,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 8.0146,
+   "t_up": 8.1346,
+   "window": [
+    7.8,
+    8.2292
+   ],
+   "window_ms": 429.2,
+   "x": 2497.2,
+   "note": "jump from x 2499: lands on a surface 1 block up at x 2612 (up 1 block)",
+   "release_window": [
+    8.1125,
+    8.8042
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    7.7958,
+    8.2333
+   ],
+   "window_60hz": [
+    7.8,
+    8.2333
+   ]
+  },
+  {
+   "n": 8,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 8.9979,
+   "t_up": 9.1179,
+   "window": [
+    8.8625,
+    9.1333
+   ],
+   "window_ms": 270.8,
+   "x": 2803.6,
+   "note": "jump from x 2806: over a pit, lands on a surface 1 block up at x 2935 (same height)",
+   "release_window": [
+    9.0958,
+    9.4208
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    8.8583,
+    9.1333
+   ],
+   "window_60hz": [
+    8.85,
+    9.1333
+   ]
+  },
+  {
+   "n": 9,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 9.6604,
+   "t_up": 9.7804,
+   "window": [
+    9.5458,
+    9.775
+   ],
+   "window_ms": 229.2,
+   "x": 3010.0,
+   "note": "jump from x 3012: over 1 spike at x 3075, lands on a surface 1 block up at x 3142 (same height)",
+   "release_window": [
+    9.7583,
+    10.0833
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    9.5417,
+    9.775
+   ],
+   "window_60hz": [
+    9.5167,
+    9.7667
+   ]
+  },
+  {
+   "n": 10,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 10.3708,
+   "t_up": 10.4908,
+   "window": [
+    10.2583,
+    10.4833
+   ],
+   "window_ms": 225.0,
+   "x": 3231.3,
+   "note": "jump from x 3233: over a pit, lands on a surface 2 blocks up at x 3346 (up 1 block)",
+   "release_window": [
+    10.4667,
+    11.2
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    10.2542,
+    10.4833
+   ],
+   "window_60hz": [
+    10.25,
+    10.4833
+   ]
+  },
+  {
+   "n": 11,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 11.2021,
+   "t_up": 11.3221,
+   "window": [
+    11.0875,
+    11.3167
+   ],
+   "window_ms": 229.2,
+   "x": 3490.3,
+   "note": "jump from x 3492: over 1 spike at x 3555, lands on a surface 2 blocks up at x 3622 (same height)",
+   "release_window": [
+    11.3,
+    11.9958
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    11.0833,
+    11.3167
+   ],
+   "window_60hz": [
+    11.0667,
+    11.3167
+   ]
+  },
+  {
+   "n": 12,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 11.9979,
+   "t_up": 12.1179,
+   "window": [
+    11.8958,
+    12.1
+   ],
+   "window_ms": 204.2,
+   "x": 3738.3,
+   "note": "jump from x 3740: over a pit, lands on a surface 3 blocks up at x 3853 (up 1 block)",
+   "release_window": [
+    12.0958,
+    12.3625
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    11.8917,
+    12.1042
+   ],
+   "window_60hz": [
+    11.8833,
+    12.0833
+   ]
+  },
+  {
+   "n": 13,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 12.3667,
+   "t_up": 12.4867,
+   "window": [
+    12.25,
+    12.4833
+   ],
+   "window_ms": 233.3,
+   "x": 3853.2,
+   "note": "jump from x 3855: over a pit, lands on a surface 4 blocks up at x 3967 (up 1 block)",
+   "release_window": [
+    12.4625,
+    12.7417
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    12.2458,
+    12.4875
+   ],
+   "window_60hz": [
+    12.25,
+    12.4667
+   ]
+  },
+  {
+   "n": 14,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 12.7458,
+   "t_up": 12.8658,
+   "window": [
+    12.6208,
+    12.8708
+   ],
+   "window_ms": 250.0,
+   "x": 3971.3,
+   "note": "jump from x 3973: over a pit, lands on a surface 5 blocks up at x 4086 (up 1 block)",
+   "release_window": [
+    12.8417,
+    13.1208
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    12.6125,
+    12.875
+   ],
+   "window_60hz": [
+    12.6333,
+    12.85
+   ]
+  },
+  {
+   "n": 15,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 13.125,
+   "t_up": 13.245,
+   "window": [
+    12.9958,
+    13.2542
+   ],
+   "window_ms": 258.3,
+   "x": 4089.5,
+   "note": "jump from x 4091: over a pit, lands on a surface 6 blocks up at x 4204 (up 1 block)",
+   "release_window": [
+    13.2208,
+    13.5042
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    12.9917,
+    13.2583
+   ],
+   "window_60hz": [
+    13.0167,
+    13.2333
+   ]
+  },
+  {
+   "n": 16,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 13.5083,
+   "t_up": 13.6283,
+   "window": [
+    13.375,
+    13.6417
+   ],
+   "window_ms": 266.7,
+   "x": 4208.9,
+   "note": "jump from x 4210: over a pit, lands on a surface 7 blocks up at x 4323 (up 1 block)",
+   "release_window": [
+    13.6042,
+    13.9
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    13.3708,
+    13.6458
+   ],
+   "window_60hz": [
+    13.4,
+    13.6167
+   ]
+  },
+  {
+   "n": 17,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 13.9021,
+   "t_up": 14.0221,
+   "window": [
+    13.7583,
+    14.0458
+   ],
+   "window_ms": 287.5,
+   "x": 4331.6,
+   "note": "jump from x 4334: over a pit, lands on a surface 6 blocks up at x 4476 (down 1 block)",
+   "release_window": [
+    14.0,
+    14.3667
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    13.7542,
+    14.0458
+   ],
+   "window_60hz": [
+    13.7833,
+    14.05
+   ]
+  },
+  {
+   "n": 18,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 14.675,
+   "t_up": 14.795,
+   "window": [
+    14.5667,
+    14.7833
+   ],
+   "window_ms": 216.7,
+   "x": 4572.4,
+   "note": "jump from x 4574: over 2 spikes at x 4635-4665, lands on a surface 8 blocks up at x 4659 (up 2 blocks)",
+   "release_window": [
+    14.7708,
+    15.3958
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    14.5625,
+    14.7833
+   ],
+   "window_60hz": [
+    14.5333,
+    14.7833
+   ]
+  },
+  {
+   "n": 19,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 15.3979,
+   "t_up": 15.5179,
+   "window": [
+    15.2417,
+    15.5542
+   ],
+   "window_ms": 312.5,
+   "x": 4797.7,
+   "note": "jump from x 4800: over 1 spike at x 4875, lands on a surface 8 blocks up at x 4885 (up 2 blocks)",
+   "release_window": [
+    15.4958,
+    16.6417
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    15.2375,
+    15.5542
+   ],
+   "window_60hz": [
+    15.2167,
+    15.55
+   ]
+  },
+  {
+   "n": 20,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 17.1437,
+   "t_up": 17.2637,
+   "window": [
+    17.0083,
+    17.2792
+   ],
+   "window_ms": 270.8,
+   "x": 5341.7,
+   "note": "jump from x 5344: lands on a surface 6 blocks up at x 5457 (up 1 block)",
+   "release_window": [
+    17.2417,
+    17.5292
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    17.0042,
+    17.2833
+   ],
+   "window_60hz": [
+    17.0,
+    17.2667
+   ]
+  },
+  {
+   "n": 21,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 17.5333,
+   "t_up": 17.6533,
+   "window": [
+    17.3958,
+    17.6708
+   ],
+   "window_ms": 275.0,
+   "x": 5463.0,
+   "note": "jump from x 5464: over 2 spikes at x 5535-5565, lands on a surface 4 blocks up at x 5619 (down 2 blocks)",
+   "release_window": [
+    17.6292,
+    18.4542
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    17.3917,
+    17.6708
+   ],
+   "window_60hz": [
+    17.4,
+    17.6667
+   ]
+  },
+  {
+   "n": 22,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 18.6292,
+   "t_up": 18.7492,
+   "window": [
+    18.4917,
+    18.7667
+   ],
+   "window_ms": 275.0,
+   "x": 5804.5,
+   "note": "jump from x 5806: over a pit, lands on a surface 4 blocks up at x 5936 (same height)",
+   "release_window": [
+    18.725,
+    19.0708
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    18.4875,
+    18.7708
+   ],
+   "window_60hz": [
+    18.4833,
+    18.75
+   ]
+  },
+  {
+   "n": 23,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 19.0729,
+   "t_up": 19.1929,
+   "window": [
+    18.9333,
+    19.2125
+   ],
+   "window_ms": 279.2,
+   "x": 5942.7,
+   "note": "jump from x 5945: over 1 spike at x 6015, over a pit, lands on a surface 3 blocks up at x 6087 (down 1 block)",
+   "release_window": [
+    19.1708,
+    19.8625
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    18.9292,
+    19.2125
+   ],
+   "window_60hz": [
+    18.9333,
+    19.2
+   ]
+  },
+  {
+   "n": 24,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 19.8667,
+   "t_up": 19.9867,
+   "window": [
+    19.75,
+    19.9833
+   ],
+   "window_ms": 233.3,
+   "x": 6190.1,
+   "note": "jump from x 6191: over 1 spike at x 6255, over a pit, lands on a surface 2 blocks up at x 6334 (down 1 block)",
+   "release_window": [
+    19.9625,
+    20.3292
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    19.7458,
+    19.9833
+   ],
+   "window_60hz": [
+    19.7167,
+    19.9833
+   ]
+  },
+  {
+   "n": 25,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 20.6625,
+   "t_up": 20.7825,
+   "window": [
+    20.5583,
+    20.7667
+   ],
+   "window_ms": 208.3,
+   "x": 6438.0,
+   "note": "jump from x 6439: over a pit, lands on a surface 3 blocks up at x 6552 (up 1 block)",
+   "release_window": [
+    20.7583,
+    21.0292
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    20.5542,
+    20.7708
+   ],
+   "window_60hz": [
+    20.55,
+    20.75
+   ]
+  },
+  {
+   "n": 26,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 21.0312,
+   "t_up": 21.1513,
+   "window": [
+    20.9125,
+    21.15
+   ],
+   "window_ms": 237.5,
+   "x": 6552.9,
+   "note": "jump from x 6555: over a pit, lands on a surface 4 blocks up at x 6668 (up 1 block)",
+   "release_window": [
+    21.1292,
+    21.4083
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    20.9083,
+    21.1542
+   ],
+   "window_60hz": [
+    20.9167,
+    21.1333
+   ]
+  },
+  {
+   "n": 27,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 21.4104,
+   "t_up": 21.5304,
+   "window": [
+    21.2833,
+    21.5375
+   ],
+   "window_ms": 254.2,
+   "x": 6671.1,
+   "note": "jump from x 6673: over a pit, lands on a surface 5 blocks up at x 6786 (up 1 block)",
+   "release_window": [
+    21.5083,
+    21.7875
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    21.2792,
+    21.5417
+   ],
+   "window_60hz": [
+    21.3,
+    21.5167
+   ]
+  },
+  {
+   "n": 28,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 21.7917,
+   "t_up": 21.9117,
+   "window": [
+    21.6625,
+    21.9208
+   ],
+   "window_ms": 258.3,
+   "x": 6789.8,
+   "note": "jump from x 6791: over a pit, lands on a surface 6 blocks up at x 6904 (up 1 block)",
+   "release_window": [
+    21.8875,
+    22.1792
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    21.6583,
+    21.925
+   ],
+   "window_60hz": [
+    21.6833,
+    21.9
+   ]
+  },
+  {
+   "n": 29,
+   "section": "cube 1",
+   "mode": "cube",
+   "t_down": 22.1833,
+   "t_up": 22.3033,
+   "window": [
+    22.0417,
+    22.325
+   ],
+   "window_ms": 283.3,
+   "x": 6911.9,
+   "note": "jump from x 6913: over a pit, lands on a surface 7 blocks up at x 7026 (up 1 block)",
+   "release_window": [
+    22.2792,
+    22.55
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    22.0375,
+    22.325
+   ],
+   "window_60hz": [
+    22.0667,
+    22.3167
+   ]
+  },
+  {
+   "n": 30,
+   "section": "ship 1",
+   "mode": "ship",
+   "t_down": 29.8391,
+   "t_up": 30.2224,
+   "window": [
+    29.6708,
+    29.9667
+   ],
+   "window_ms": 295.8,
+   "x": 9297.3,
+   "note": "ship hop A: lift off the floor and cross the spike strip x 9435-9885, back to the floor (touch 1 of 2, hold 0.383 s)",
+   "release_window": [
+    30.1625,
+    30.2958
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    29.6708,
+    29.9667
+   ],
+   "window_60hz": [
+    29.6833,
+    29.9667
+   ]
+  },
+  {
+   "n": 31,
+   "section": "ship 1",
+   "mode": "ship",
+   "t_down": 30.8057,
+   "t_up": 31.1891,
+   "window": [
+    30.6833,
+    31.0208
+   ],
+   "window_ms": 337.5,
+   "x": 9598.4,
+   "note": "ship hop A: lift off the floor and cross the spike strip x 9435-9885, back to the floor (touch 2 of 2, hold 0.383 s)",
+   "release_window": [
+    31.0458,
+    31.3167
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    30.6833,
+    31.0208
+   ],
+   "window_60hz": [
+    30.7,
+    31.0167
+   ]
+  },
+  {
+   "n": 32,
+   "section": "ship 1",
+   "mode": "ship",
+   "t_down": 32.4083,
+   "t_up": 32.925,
+   "window": [
+    31.9875,
+    32.6292
+   ],
+   "window_ms": 641.7,
+   "x": 10097.8,
+   "note": "ship hop B: over the 2-block pillar and spikes x 10260-10400, back to the floor (touch 1 of 1, hold 0.517 s)",
+   "release_window": [
+    32.7125,
+    33.8333
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    31.9875,
+    32.6292
+   ],
+   "window_60hz": [
+    31.9667,
+    32.6333
+   ]
+  },
+  {
+   "n": 33,
+   "section": "ship 1",
+   "mode": "ship",
+   "t_down": 34.3544,
+   "t_up": 35.0044,
+   "window": [
+    33.9583,
+    34.8042
+   ],
+   "window_ms": 845.8,
+   "x": 10704.1,
+   "note": "ship hop C: over the 1-2-3 block steps and spikes x 10920-11310, back to the floor (touch 1 of 2, hold 0.650 s)",
+   "release_window": [
+    34.7292,
+    35.4542
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    33.9583,
+    34.8042
+   ],
+   "window_60hz": [
+    33.9833,
+    34.8
+   ]
+  },
+  {
+   "n": 34,
+   "section": "ship 1",
+   "mode": "ship",
+   "t_down": 35.4544,
+   "t_up": 36.1877,
+   "window": [
+    35.0042,
+    35.7667
+   ],
+   "window_ms": 762.5,
+   "x": 11046.9,
+   "note": "ship hop C: over the 1-2-3 block steps and spikes x 10920-11310, back to the floor (touch 2 of 2, hold 0.733 s)",
+   "release_window": [
+    35.5542,
+    36.5208
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    35.0042,
+    35.7667
+   ],
+   "window_60hz": [
+    35.0,
+    35.75
+   ]
+  },
+  {
+   "n": 35,
+   "section": "ship 1",
+   "mode": "ship",
+   "t_down": 37.4305,
+   "t_up": 37.9805,
+   "window": [
+    37.3417,
+    37.7083
+   ],
+   "window_ms": 366.7,
+   "x": 11662.6,
+   "note": "ship hop D: after the hanging pillar (x 11715) climb into the end corridor and slide on its floor into the cube portal (touch 1 of 1, hold 0.550 s)",
+   "release_window": [
+    37.9417,
+    38.0292
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    37.3417,
+    37.7083
+   ],
+   "window_60hz": [
+    37.35,
+    37.7167
+   ]
+  },
+  {
+   "n": 36,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 41.6521,
+   "t_up": 41.772,
+   "window": [
+    41.55,
+    41.7542
+   ],
+   "window_ms": 204.2,
+   "x": 12978.0,
+   "note": "jump from x 12980: over a pit, lands on a surface 3 blocks up at x 13093 (up 1 block)",
+   "release_window": [
+    41.75,
+    42.0208
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    41.5458,
+    41.7583
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 37,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 42.0229,
+   "t_up": 42.1428,
+   "window": [
+    41.9042,
+    42.1417
+   ],
+   "window_ms": 237.5,
+   "x": 13093.5,
+   "note": "jump from x 13095: over a pit, lands on a surface 4 blocks up at x 13208 (up 1 block)",
+   "release_window": [
+    42.1208,
+    42.8542
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    41.9,
+    42.1458
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 38,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 42.8563,
+   "t_up": 42.9763,
+   "window": [
+    42.7833,
+    42.9292
+   ],
+   "window_ms": 145.8,
+   "x": 13353.2,
+   "note": "jump from x 13355: over a pit, lands on a surface 2 blocks up at x 13468 (up 1 block)",
+   "release_window": [
+    42.9542,
+    43.6458
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    42.7792,
+    42.9292
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 39,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 43.8687,
+   "t_up": 43.9888,
+   "window": [
+    43.7667,
+    43.9708
+   ],
+   "window_ms": 204.2,
+   "x": 13668.6,
+   "note": "jump from x 13671: over a pit, lands on a surface 3 blocks up at x 13784 (up 1 block)",
+   "release_window": [
+    43.9667,
+    44.2333
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    43.7625,
+    43.975
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 40,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 44.2375,
+   "t_up": 44.3575,
+   "window": [
+    44.1208,
+    44.3542
+   ],
+   "window_ms": 233.3,
+   "x": 13783.5,
+   "note": "jump from x 13785: over a pit, lands on a surface 4 blocks up at x 13898 (up 1 block)",
+   "release_window": [
+    44.3333,
+    44.6125
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    44.1167,
+    44.3583
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 41,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 44.6167,
+   "t_up": 44.7367,
+   "window": [
+    44.4917,
+    44.7417
+   ],
+   "window_ms": 250.0,
+   "x": 13901.7,
+   "note": "jump from x 13903: over a pit, lands on a surface 5 blocks up at x 14016 (up 1 block)",
+   "release_window": [
+    44.7125,
+    44.9917
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    44.4833,
+    44.7458
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 42,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 44.9958,
+   "t_up": 45.1158,
+   "window": [
+    44.8667,
+    45.125
+   ],
+   "window_ms": 258.3,
+   "x": 14019.8,
+   "note": "jump from x 14021: over a pit, lands on a surface 6 blocks up at x 14134 (up 1 block)",
+   "release_window": [
+    45.0917,
+    45.375
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    44.8625,
+    45.1292
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 43,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 45.3771,
+   "t_up": 45.4971,
+   "window": [
+    45.2458,
+    45.5083
+   ],
+   "window_ms": 262.5,
+   "x": 14138.6,
+   "note": "jump from x 14141: over a pit, lands on a surface 7 blocks up at x 14253 (up 1 block)",
+   "release_window": [
+    45.475,
+    45.7583
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    45.2417,
+    45.5125
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 44,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 45.7625,
+   "t_up": 45.8825,
+   "window": [
+    45.6292,
+    45.8958
+   ],
+   "window_ms": 266.7,
+   "x": 14258.7,
+   "note": "jump from x 14260: over a pit, lands on a surface 8 blocks up at x 14373 (up 1 block)",
+   "release_window": [
+    45.8583,
+    46.1542
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    45.625,
+    45.9
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 45,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 46.1562,
+   "t_up": 46.2763,
+   "window": [
+    46.0125,
+    46.3
+   ],
+   "window_ms": 287.5,
+   "x": 14381.4,
+   "note": "jump from x 14383: over a pit, lands on a surface 9 blocks up at x 14496 (up 1 block)",
+   "release_window": [
+    46.2542,
+    47.55
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    46.0083,
+    46.3
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 46,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 47.5521,
+   "t_up": 47.6721,
+   "window": [
+    47.3583,
+    47.7458
+   ],
+   "window_ms": 387.5,
+   "x": 14816.3,
+   "note": "jump from x 14818: over a pit, lands on a surface 5 blocks up at x 14961 (down 1 block)",
+   "release_window": [
+    47.65,
+    48.45
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    47.3583,
+    47.7458
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 47,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 48.4542,
+   "t_up": 48.5742,
+   "window": [
+    48.3,
+    48.6083
+   ],
+   "window_ms": 308.3,
+   "x": 15097.4,
+   "note": "jump from x 15099: over a pit, lands on a surface 3.46667 blocks up at x 15241 (down 1 block)",
+   "release_window": [
+    48.55,
+    49.8958
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    48.2958,
+    48.6083
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 48,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 50.2167,
+   "t_up": 50.3367,
+   "window": [
+    50.1208,
+    50.3125
+   ],
+   "window_ms": 191.7,
+   "x": 15646.5,
+   "note": "jump from x 15648: over 2 spikes at x 15705-15735, lands on a surface 1 block up at x 15761 (up 1 block)",
+   "release_window": [
+    50.3125,
+    50.5958
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    50.1167,
+    50.3125
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 49,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 50.5979,
+   "t_up": 50.7178,
+   "window": [
+    50.4667,
+    50.7292
+   ],
+   "window_ms": 262.5,
+   "x": 15765.3,
+   "note": "jump from x 15767: over a pit, lands on a surface 2 blocks up at x 15880 (up 1 block)",
+   "release_window": [
+    50.6958,
+    50.9667
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    50.4625,
+    50.7292
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 50,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 51.2833,
+   "t_up": 51.4033,
+   "window": [
+    51.1125,
+    51.4542
+   ],
+   "window_ms": 341.7,
+   "x": 15978.9,
+   "note": "jump from x 15980: over a pit, lands on a surface 2 blocks up at x 16093 (up 1 block)",
+   "release_window": [
+    51.3792,
+    51.7042
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    51.1125,
+    51.4583
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 51,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 51.7083,
+   "t_up": 51.8283,
+   "window": [
+    51.5333,
+    51.8833
+   ],
+   "window_ms": 350.0,
+   "x": 16111.3,
+   "note": "jump from x 16113: over a pit, lands on a surface 3 blocks up at x 16226 (up 1 block)",
+   "release_window": [
+    51.8042,
+    52.4792
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    51.5292,
+    51.8833
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 52,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 52.4833,
+   "t_up": 52.6033,
+   "window": [
+    52.3125,
+    52.6542
+   ],
+   "window_ms": 341.7,
+   "x": 16352.8,
+   "note": "jump from x 16354: over 2 spikes at x 16395-16425, lands on the ground at x 16497 (down 1 block)",
+   "release_window": [
+    52.5792,
+    52.9458
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    52.3083,
+    52.6542
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 53,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 53.225,
+   "t_up": 53.345,
+   "window": [
+    53.1542,
+    53.2958
+   ],
+   "window_ms": 141.7,
+   "x": 16583.9,
+   "note": "jump from x 16585: over 2 spikes at x 16635-16663, lands on the ground at x 16715 (same height)",
+   "release_window": [
+    53.3208,
+    54.0375
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    53.15,
+    53.2958
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 54,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 54.0396,
+   "t_up": 54.1596,
+   "window": [
+    54.0083,
+    54.0708
+   ],
+   "window_ms": 62.5,
+   "x": 16837.7,
+   "note": "jump from x 16840: over 3 spikes at x 16877-16929, lands on the ground at x 16969 (same height)",
+   "release_window": [
+    54.1375,
+    54.4625
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    54.0042,
+    54.0708
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 55,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 54.7208,
+   "t_up": 54.8408,
+   "window": [
+    54.6042,
+    54.8375
+   ],
+   "window_ms": 233.3,
+   "x": 17049.9,
+   "note": "jump from x 17051: over 1 spike at x 17115, lands on the ground at x 17181 (same height)",
+   "release_window": [
+    54.8167,
+    55.1417
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    54.6,
+    54.8375
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 56,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 55.4271,
+   "t_up": 55.5471,
+   "window": [
+    55.3125,
+    55.5417
+   ],
+   "window_ms": 229.2,
+   "x": 17270.0,
+   "note": "jump from x 17272: over 1 spike at x 17335, lands on the ground at x 17402 (same height)",
+   "release_window": [
+    55.525,
+    56.275
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    55.3083,
+    55.5417
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 57,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 56.2792,
+   "t_up": 56.3992,
+   "window": [
+    56.1833,
+    56.375
+   ],
+   "window_ms": 191.7,
+   "x": 17535.5,
+   "note": "jump from x 17537: over 2 spikes at x 17595-17625, lands on a surface 1 block up at x 17650 (up 1 block)",
+   "release_window": [
+    56.375,
+    56.65
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    56.1792,
+    56.375
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 58,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 56.6521,
+   "t_up": 56.7721,
+   "window": [
+    56.5292,
+    56.775
+   ],
+   "window_ms": 245.8,
+   "x": 17651.7,
+   "note": "jump from x 17654: over a pit, lands on a surface 2 blocks up at x 17767 (up 1 block)",
+   "release_window": [
+    56.75,
+    57.0292
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    56.525,
+    56.7792
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 59,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 57.0333,
+   "t_up": 57.1533,
+   "window": [
+    56.9042,
+    57.1625
+   ],
+   "window_ms": 258.3,
+   "x": 17770.5,
+   "note": "jump from x 17772: over a pit, lands on a surface 3 blocks up at x 17885 (up 1 block)",
+   "release_window": [
+    57.1292,
+    57.4208
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    56.9,
+    57.1667
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 60,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 57.425,
+   "t_up": 57.545,
+   "window": [
+    57.2833,
+    57.5667
+   ],
+   "window_ms": 283.3,
+   "x": 17892.5,
+   "note": "jump from x 17894: over a pit, lands on a surface 4 blocks up at x 18007 (up 1 block)",
+   "release_window": [
+    57.5208,
+    58.7917
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    57.2792,
+    57.5667
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 61,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 58.9083,
+   "t_up": 59.0283,
+   "window": [
+    58.8417,
+    58.975
+   ],
+   "window_ms": 133.3,
+   "x": 18354.7,
+   "note": "jump from x 18356: over 2 spikes at x 18405-18435, lands on the ground at x 18486 (same height)",
+   "release_window": [
+    59.0042,
+    59.75
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    58.8375,
+    58.975
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 62,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 60.3729,
+   "t_up": 60.4929,
+   "window": [
+    60.2292,
+    60.5167
+   ],
+   "window_ms": 287.5,
+   "x": 18811.0,
+   "note": "jump from x 18813: over 1 spike at x 18885, lands on a surface 1 block up at x 18926 (up 1 block)",
+   "release_window": [
+    60.4708,
+    61.2833
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    60.225,
+    60.5167
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 63,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 61.2854,
+   "t_up": 61.4054,
+   "window": [
+    61.0958,
+    61.475
+   ],
+   "window_ms": 379.2,
+   "x": 19095.3,
+   "note": "jump from x 19097: over a pit, lands on a surface 1 block up at x 19210 (up 1 block)",
+   "release_window": [
+    61.3833,
+    61.6542
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    61.0917,
+    61.4792
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 64,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 61.8729,
+   "t_up": 61.9929,
+   "window": [
+    61.7708,
+    61.975
+   ],
+   "window_ms": 204.2,
+   "x": 19278.4,
+   "note": "jump from x 19280: over a pit, lands on a surface 2 blocks up at x 19393 (up 1 block)",
+   "release_window": [
+    61.9708,
+    62.2375
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    61.7667,
+    61.9792
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 65,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 62.2417,
+   "t_up": 62.3616,
+   "window": [
+    62.125,
+    62.3583
+   ],
+   "window_ms": 233.3,
+   "x": 19393.3,
+   "note": "jump from x 19395: over a pit, lands on a surface 3 blocks up at x 19508 (up 1 block)",
+   "release_window": [
+    62.3375,
+    62.6167
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    62.1208,
+    62.3625
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 66,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 62.6208,
+   "t_up": 62.7408,
+   "window": [
+    62.4958,
+    62.7458
+   ],
+   "window_ms": 250.0,
+   "x": 19511.4,
+   "note": "jump from x 19513: over a pit, lands on a surface 4 blocks up at x 19626 (up 1 block)",
+   "release_window": [
+    62.7167,
+    63.0083
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    62.4875,
+    62.75
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 67,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 63.0104,
+   "t_up": 63.1304,
+   "window": [
+    62.8708,
+    63.15
+   ],
+   "window_ms": 279.2,
+   "x": 19632.8,
+   "note": "jump from x 19635: over a pit, lands on a surface 5 blocks up at x 19748 (up 1 block)",
+   "release_window": [
+    63.1083,
+    63.4958
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    62.8667,
+    63.15
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 68,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 63.5,
+   "t_up": 63.62,
+   "window": [
+    63.3792,
+    63.6208
+   ],
+   "window_ms": 241.7,
+   "x": 19785.3,
+   "note": "jump from x 19787: over a pit, lands on a surface 7 blocks up at x 19872 (up 2 blocks)",
+   "release_window": [
+    63.5958,
+    63.7792
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    63.2583,
+    63.625
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 69,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 64.2083,
+   "t_up": 64.3283,
+   "window": [
+    64.1125,
+    64.3042
+   ],
+   "window_ms": 191.7,
+   "x": 20006.0,
+   "note": "touch starts in the air; held through the landing so the game re-jumps on touchdown. jump from x 20009: over 1 spike at x 20069, over a pit, lands on a surface 2 blocks up at x 20175 (down 3 blocks)",
+   "release_window": [
+    64.3042,
+    64.75
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    64.1125,
+    64.3042
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 70,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 64.8479,
+   "t_up": 64.9679,
+   "window": [
+    64.7542,
+    64.9417
+   ],
+   "window_ms": 187.5,
+   "x": 20205.3,
+   "note": "jump from x 20207: over 1 spike at x 20263, over a pit, lands on a surface 2 blocks up at x 20337 (same height)",
+   "release_window": [
+    64.9458,
+    65.2792
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    64.75,
+    64.9417
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 71,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 65.2812,
+   "t_up": 65.4012,
+   "window": [
+    65.1542,
+    65.4083
+   ],
+   "window_ms": 254.2,
+   "x": 20340.3,
+   "note": "jump from x 20342: over a pit, lands on a surface 3 blocks up at x 20455 (up 1 block)",
+   "release_window": [
+    65.3792,
+    66.15
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    65.15,
+    65.4083
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 72,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 66.3271,
+   "t_up": 66.4471,
+   "window": [
+    66.1333,
+    66.5208
+   ],
+   "window_ms": 387.5,
+   "x": 20666.2,
+   "note": "jump from x 20668: over 2 spikes at x 20715-20745, over a pit, lands on the ground at x 20811 (down 1 block)",
+   "release_window": [
+    66.425,
+    66.7917
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    66.1333,
+    66.5208
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 73,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 67.1354,
+   "t_up": 67.2554,
+   "window": [
+    67.0958,
+    67.175
+   ],
+   "window_ms": 79.2,
+   "x": 20918.1,
+   "note": "jump from x 20920: over 3 spikes at x 20959-21007, lands on the ground at x 21050 (same height)",
+   "release_window": [
+    67.2333,
+    68.1208
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    67.0917,
+    67.175
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 74,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 68.1229,
+   "t_up": 68.2429,
+   "window": [
+    67.9333,
+    68.3125
+   ],
+   "window_ms": 379.2,
+   "x": 21225.7,
+   "note": "jump from x 21228: lands on a surface 1 block up at x 21341 (up 1 block)",
+   "release_window": [
+    68.2208,
+    68.4917
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    67.9292,
+    68.3167
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 75,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 68.6063,
+   "t_up": 68.7262,
+   "window": [
+    68.5083,
+    68.7042
+   ],
+   "window_ms": 195.8,
+   "x": 21376.3,
+   "note": "jump from x 21378: over a pit, lands on a surface 1 block up at x 21508 (same height)",
+   "release_window": [
+    68.7042,
+    69.0333
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    68.5042,
+    68.7083
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 76,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 69.0375,
+   "t_up": 69.1575,
+   "window": [
+    68.9125,
+    69.1625
+   ],
+   "window_ms": 250.0,
+   "x": 21510.7,
+   "note": "jump from x 21512: over a pit, lands on a surface 1 block up at x 21642 (same height)",
+   "release_window": [
+    69.1333,
+    69.4958
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    68.9083,
+    69.1625
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 77,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 69.5,
+   "t_up": 69.62,
+   "window": [
+    69.3417,
+    69.6583
+   ],
+   "window_ms": 316.7,
+   "x": 21654.8,
+   "note": "jump from x 21656: over a pit, lands on a surface 2 blocks up at x 21769 (up 1 block)",
+   "release_window": [
+    69.5958,
+    69.9125
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    69.3375,
+    69.6625
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 78,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 69.9167,
+   "t_up": 70.0367,
+   "window": [
+    69.75,
+    70.0833
+   ],
+   "window_ms": 333.3,
+   "x": 21784.6,
+   "note": "jump from x 21786: over a pit, lands on a surface 3 blocks up at x 21899 (up 1 block)",
+   "release_window": [
+    70.0125,
+    70.7833
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    69.7458,
+    70.0833
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 79,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 70.925,
+   "t_up": 71.045,
+   "window": [
+    70.8208,
+    71.0292
+   ],
+   "window_ms": 208.3,
+   "x": 22098.8,
+   "note": "jump from x 22100: over a pit, lands on a surface 2 blocks up at x 22213 (up 1 block)",
+   "release_window": [
+    71.0208,
+    71.2833
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    70.8167,
+    71.0333
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 80,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 71.2854,
+   "t_up": 71.4054,
+   "window": [
+    71.175,
+    71.3958
+   ],
+   "window_ms": 220.8,
+   "x": 22211.1,
+   "note": "touch starts in the air; held through the landing so the game re-jumps on touchdown. jump from x 22214: over 1 spike at x 22275, over a pit, lands on a surface 2 blocks up at x 22344 (same height)",
+   "release_window": [
+    71.3833,
+    71.7125
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    71.1708,
+    71.3958
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 81,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 72.0229,
+   "t_up": 72.1429,
+   "window": [
+    71.9292,
+    72.1167
+   ],
+   "window_ms": 187.5,
+   "x": 22440.9,
+   "note": "jump from x 22443: over 1 spike at x 22499, over a pit, lands on a surface 2 blocks up at x 22573 (same height)",
+   "release_window": [
+    72.1208,
+    72.4333
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    71.925,
+    72.1167
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 82,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 72.4354,
+   "t_up": 72.5554,
+   "window": [
+    72.3292,
+    72.5417
+   ],
+   "window_ms": 212.5,
+   "x": 22569.4,
+   "note": "touch starts in the air; held through the landing so the game re-jumps on touchdown. jump from x 22574: over a pit, lands on a surface 3 blocks up at x 22687 (up 1 block)",
+   "release_window": [
+    72.5333,
+    72.8
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    72.325,
+    72.55
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 83,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 72.8042,
+   "t_up": 72.9242,
+   "window": [
+    72.7,
+    72.9083
+   ],
+   "window_ms": 208.3,
+   "x": 22684.3,
+   "note": "touch starts in the air; held through the landing so the game re-jumps on touchdown. jump from x 22688: over 1 spike at x 22755, over a pit, lands on a surface 2 blocks up at x 22831 (down 1 block)",
+   "release_window": [
+    72.9,
+    73.2667
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    72.6917,
+    72.9167
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 84,
+   "section": "cube 2",
+   "mode": "cube",
+   "t_down": 73.2688,
+   "t_up": 73.3888,
+   "window": [
+    73.1667,
+    73.3708
+   ],
+   "window_ms": 204.2,
+   "x": 22829.1,
+   "note": "touch starts in the air; held through the landing so the game re-jumps on touchdown. jump from x 22832 into the ship portal",
+   "release_window": [
+    73.3667,
+    73.5625
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    73.1542,
+    73.3792
+   ],
+   "window_60hz": null
+  },
+  {
+   "n": 85,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 74.178,
+   "t_up": 74.528,
+   "window": [
+    74.1208,
+    74.4875
+   ],
+   "window_ms": 366.7,
+   "x": 23112.4,
+   "note": "ship hop E: from the floor into funnel 1 (x 23310-23610), slide on its floor (3 blocks up) (touch 1 of 1, hold 0.350 s)",
+   "release_window": [
+    74.4792,
+    74.6417
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    74.1208,
+    74.4875
+   ],
+   "window_60hz": [
+    74.1333,
+    74.4667
+   ]
+  },
+  {
+   "n": 86,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 75.4228,
+   "t_up": 75.8103,
+   "window": [
+    75.2833,
+    75.8792
+   ],
+   "window_ms": 595.8,
+   "x": 23500.2,
+   "note": "ship hop F: from funnel 1 over the pits into funnel 2 (x 23850-24150), slide on its floor (touch 1 of 1, hold 0.388 s)",
+   "release_window": [
+    75.7708,
+    75.8458
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    75.2833,
+    75.8792
+   ],
+   "window_60hz": [
+    75.2667,
+    75.8667
+   ]
+  },
+  {
+   "n": 87,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 77.1301,
+   "t_up": 77.4635,
+   "window": [
+    77.0,
+    77.2667
+   ],
+   "window_ms": 266.7,
+   "x": 24032.2,
+   "note": "ship hop G: from funnel 2 onto the table top (x 24360-24450, 4 blocks up) (touch 1 of 1, hold 0.333 s)",
+   "release_window": [
+    77.4333,
+    77.5042
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    77.0,
+    77.2667
+   ],
+   "window_60hz": [
+    76.95,
+    77.2
+   ]
+  },
+  {
+   "n": 88,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 78.3022,
+   "t_up": 78.5689,
+   "window": [
+    78.1875,
+    78.4125
+   ],
+   "window_ms": 225.0,
+   "x": 24397.4,
+   "note": "ship hop H: from the table up against the underside of the hanging block (x 24810-24900) (touch 1 of 1, hold 0.267 s)",
+   "release_window": [
+    78.5083,
+    78.6125
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    78.1875,
+    78.4125
+   ],
+   "window_60hz": [
+    78.1833,
+    78.3833
+   ]
+  },
+  {
+   "n": 89,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 79.2189,
+   "t_up": 79.9248,
+   "window": [
+    79.1875,
+    79.2625
+   ],
+   "window_ms": 75.0,
+   "x": 24683.0,
+   "note": "ship hop H+I: up against the underside of the hanging block (x 24810-24900), held; let go after leaving it (touch 1 of 1, hold 0.706 s)",
+   "release_window": [
+    79.8958,
+    79.9708
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    79.1875,
+    79.2625
+   ],
+   "window_60hz": [
+    79.1833,
+    79.25
+   ]
+  },
+  {
+   "n": 90,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 80.1748,
+   "t_up": 80.4748,
+   "window": [
+    79.9333,
+    80.4083
+   ],
+   "window_ms": 475.0,
+   "x": 24980.9,
+   "note": "ship hop I: fly between the spike rows to the end corridor (x 24915-26010); last touch is the final climb (touch 1 of 6, hold 0.300 s)",
+   "release_window": [
+    80.4583,
+    80.5042
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    79.9333,
+    80.4083
+   ],
+   "window_60hz": [
+    79.9167,
+    80.3
+   ]
+  },
+  {
+   "n": 91,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 80.8415,
+   "t_up": 81.1415,
+   "window": [
+    80.6292,
+    80.9292
+   ],
+   "window_ms": 300.0,
+   "x": 25188.6,
+   "note": "ship hop I: fly between the spike rows to the end corridor (x 24915-26010); last touch is the final climb (touch 2 of 6, hold 0.300 s)",
+   "release_window": [
+    81.1208,
+    81.175
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    80.6292,
+    80.9292
+   ],
+   "window_60hz": [
+    80.6167,
+    80.9167
+   ]
+  },
+  {
+   "n": 92,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 81.4915,
+   "t_up": 81.7748,
+   "window": [
+    81.2667,
+    81.5792
+   ],
+   "window_ms": 312.5,
+   "x": 25391.1,
+   "note": "ship hop I: fly between the spike rows to the end corridor (x 24915-26010); last touch is the final climb (touch 3 of 6, hold 0.283 s)",
+   "release_window": [
+    81.75,
+    81.8208
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    81.2667,
+    81.5792
+   ],
+   "window_60hz": [
+    81.25,
+    81.5667
+   ]
+  },
+  {
+   "n": 93,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 82.0748,
+   "t_up": 82.2748,
+   "window": [
+    81.8625,
+    82.1667
+   ],
+   "window_ms": 304.2,
+   "x": 25572.9,
+   "note": "ship hop I: fly between the spike rows to the end corridor (x 24915-26010); last touch is the final climb (touch 4 of 6, hold 0.200 s)",
+   "release_window": [
+    82.2417,
+    82.3292
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    81.8625,
+    82.1667
+   ],
+   "window_60hz": [
+    81.85,
+    82.15
+   ]
+  },
+  {
+   "n": 94,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 82.5248,
+   "t_up": 82.7248,
+   "window": [
+    82.3208,
+    82.6333
+   ],
+   "window_ms": 312.5,
+   "x": 25713.1,
+   "note": "ship hop I: fly between the spike rows to the end corridor (x 24915-26010); last touch is the final climb (touch 5 of 6, hold 0.200 s)",
+   "release_window": [
+    82.6875,
+    82.7875
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    82.3208,
+    82.6333
+   ],
+   "window_60hz": [
+    82.3,
+    82.6
+   ]
+  },
+  {
+   "n": 95,
+   "section": "ship 2",
+   "mode": "ship",
+   "t_down": 83.0748,
+   "t_up": 83.4081,
+   "window": [
+    82.9542,
+    83.1333
+   ],
+   "window_ms": 179.2,
+   "x": 25884.5,
+   "note": "ship hop I: fly between the spike rows to the end corridor (x 24915-26010); last touch is the final climb (touch 6 of 6, hold 0.333 s)",
+   "release_window": [
+    83.2417,
+    84.9083
+   ],
+   "risky": false,
+   "window_nominal_240hz": [
+    82.9542,
+    83.1333
+   ],
+   "window_60hz": [
+    82.9333,
+    83.1167
+   ]
+  }
+ ],
+ "narrowest_window_ms": 62.5,
+ "narrowest_window_press": 54,
+ "narrowest_window_section1_ms": 133.3,
+ "narrowest_window_section1_press": 6,
+ "risky_presses": [],
+ "sections": [
+  {
+   "name": "cube 1",
+   "mode": "cube",
+   "x_from": 0.0,
+   "x_to": 7964.0,
+   "t_from": 0.0,
+   "t_to": 25.56,
+   "presses": 29,
+   "min_window_ms": 133.3,
+   "survives_240hz": true,
+   "survives_60hz": true,
+   "ends_with": "ship sliding on the floor by x 8400"
+  },
+  {
+   "name": "ship 1",
+   "mode": "ship",
+   "x_from": 7964.0,
+   "x_to": 12523,
+   "t_from": 25.56,
+   "t_to": 40.192,
+   "presses": 6,
+   "min_window_ms": 295.8,
+   "survives_240hz": true,
+   "survives_60hz": true,
+   "ends_with": "ship sliding on the corridor floor into the cube portal (x 12515)"
+  },
+  {
+   "name": "cube 2",
+   "mode": "cube",
+   "x_from": 12523,
+   "x_to": 22940,
+   "t_from": 40.192,
+   "t_to": 73.625,
+   "presses": 49,
+   "min_window_ms": 62.5,
+   "survives_240hz": true,
+   "survives_60hz": "no: dies at x 20980 (in 60 Hz single steps a fast fall can jump past the 'land on top' zone of a thin slab; GD 2.2 runs 240 Hz)",
+   "ends_with": "ship sliding on the floor by x 23110"
+  },
+  {
+   "name": "ship 2",
+   "mode": "ship",
+   "x_from": 22940,
+   "x_to": 26550,
+   "t_from": 73.625,
+   "t_to": 85.211,
+   "presses": 11,
+   "min_window_ms": 75.0,
+   "survives_240hz": true,
+   "survives_60hz": true,
+   "ends_with": "level end (x 26550, past the last object)"
+  }
+ ],
+ "assumptions": [
+  "Time base: model time, t = 0 with the cube's centre at x = 0, moving right at 311.58 units/s (30 units = 1 block). The rig adds its measured clock offset (+0.025 s on 21 Dec).",
+  "t_down/t_up are the moments the game should register the touch and the release (for a jump from the ground, the take-off seen on camera); that is what the rig was calibrated on (+/-15 ms).",
+  "Physics is OpenGD's PlayerObject (dt in 60 fps frames, y moves with dt*0.9, terminal fall -15; ship accelerations from updateJump: hold -1.0 x 0.4, or 0.5 when falling; release 0.8 x 0.4, or 1.2 x 0.4 while rising; limits +8 / -6.4), except the cube's jump velocity and gravity, fitted to the iPad video: 11.817841 and 1.060229 (OpenGD 11.180032 / 0.958199), i.e. air time 417 ms and peak 2.24 blocks measured like the video.",
+  "Integration at 240 steps/s (GD 2.2 physics rate, same as 4 substeps per 60 fps frame); the 60 steps/s model is run as a check only. Cube windows are the intersection over 5 fitted jump variants (peak 2.17-2.32 blocks, air time 413-421 ms).",
+  "Player box 30 x 30; inner box 9 x 9 (0.3 x). Hazards kill on overlap with the outer box; solids kill when the inner box overlaps them; a falling player snaps on top of a solid (tolerance 10 cube, 6 ship), a rising ship snaps under one (OpenGD collidedWithObject).",
+  "Hazard hitboxes (object.json has types, not sizes; GD values): spike 6 x 12, small spike 6 x 5.6, medium spike 4 x 7.6, pit spikes 9 x 7.2, all centred. Slab 30 x 14; other blocks 30 x 30; portals 34 x 86.",
+  "Ship corridor after a ship portal: floor 0, ceiling 300 (10 blocks), which matches the spike rows along y 0 and 300 in both ship parts.",
+  "Cube taps last 0.12 s. A touch that starts in the air and is still held at landing makes the cube jump on touchdown (used on the slab staircases). Ship touches keep >= 0.12 s and >= 0.17 s between them (arm limits 0.10 s / 0.15 s)."
+ ],
+ "assumptions_most_likely_wrong": [
+  {
+   "assumption": "Clock offset between the model (cube centre at x = 0 at t = 0) and the rig's start reference: +0.025 s measured on 21 Dec; every press shifts with it.",
+   "check": "In a video with no input, the first-spike contact is model t 1.629 s (x 507.6): the first frame where the cube overlaps the spike's core gives the offset directly."
+  },
+  {
+   "assumption": "Cube jump: fitted to 8 filmed jumps (air 417 ms, peak 2.24 blocks); the peak depends on the px-per-block scale (+/-3%), and jumps up onto blocks and slabs were not filmed.",
+   "check": "Film the first slab staircase (model 11.9-14.1 s): the model has the cube land on slab 1 at x ~3843 and leave each slab within about 0.1 s of landing. Landing spots more than ~10 units off mean the arc still differs."
+  },
+  {
+   "assumption": "Spike hitbox 6 x 12 at the spike's centre (the cube can graze the tip) and the player's 30 x 30 box.",
+   "check": "Jump late on purpose at the first spike in steps of 10 ms past the window's late edge (1.638 s robot clock) and note where it starts dying. The model says the late edge is set by landing on the spike's hitbox; a death well before the edge means bigger hitboxes and narrower windows everywhere."
+  },
+  {
+   "assumption": "Ship physics (hold/release accelerations, 8 / -6.4 limits) and the 10-block corridor; the ship plan rests on sliding along floors and block tops to wipe out timing errors.",
+   "check": "In the first ship part (robot clock ~25.8-29.6 s the ship slides on the floor), film touch 30 (hop A): the model climbs from the floor to 6.4 blocks at x ~9530 and lands back on the floor at x ~9960. A peak off by more than ~0.5 block means the ship constants differ; the ship touches would need re-solving."
+  },
+  {
+   "assumption": "Input timing: the game registers a touch on the next rendered frame and the rig's +/-15 ms take-off error is all the noise (60 fps on the iPad).",
+   "check": "If the iPad renders at 120 fps the registration delay halves (no change needed, the key is in registration times). If take-off is seen to lag the touch by more than ~1 frame, the rig's calibration already absorbs it as long as it was measured on take-off, as on 21 Dec."
+  }
+ ],
+ "model": {
+  "implemented_from_OpenGD": [
+   "PlayerObject::update / updateJump for cube and ship (constants, dt*0.9 for y, rising/falling branches, the 'still on the ground until vy < -2 g' rule, terminal velocity, ship accelerations and velocity limits, vy halved when entering the ship).",
+   "PlayerObject::collidedWithObject for solids: snap-on-top tolerance (10 cube / 6 ship), the inner-box test against the object's height with its x moved onto the object, ship contacts under blocks; inclusive rectangle overlap as in cocos2d intersectsRect.",
+   "pushButton/releaseButton: holding makes the cube jump again on every landing."
+  ],
+  "simplified_or_assumed": [
+   "Cube jump velocity and gravity fitted to the iPad video (air 417 ms, peak 2.24 blocks): 11.817841 / 1.060229 instead of OpenGD's 11.180032 / 0.958199; the ship keeps OpenGD's gravity (ship 1 flew 7/7 with it).",
+   "Snapping puts the player's bottom exactly on the block top (OpenGD writes setPositionY(MaxY) in its own rectangle convention).",
+   "Cube ground at y = 0; ship floor/ceiling 0/300 from the portal height; no mini mode, gravity flips, orbs or pads (Stereo Madness has none).",
+   "Hazard, slab and portal hitbox sizes are GD values (object.json has no sizes); sensitivity in validation.hitbox_sensitivity_section1.",
+   "OpenGD's checkSnapJumpToObject x-snapping and all effects are ignored; solids are handled before hazards in each step.",
+   "The secret upper route at the end (coin 3) is not used."
+  ]
+ },
+ "validation": {
+  "runs_each": 1000,
+  "physics_hz": 240,
+  "noise_is_on": "registration times (model)",
+  "conditions": [
+   {
+    "runs": 1000,
+    "noise": "uniform",
+    "amp_s": 0.015,
+    "sigma_s": null,
+    "physics_hz": 240,
+    "frame_quantisation_hz": null,
+    "per_touch": true,
+    "shared_offset_s": 0.0,
+    "success": {
+     "cube 1": 1.0,
+     "ship 1": 1.0,
+     "cube 2": 1.0,
+     "ship 2": 1.0
+    },
+    "deaths_by_x": {},
+    "label": "uniform +/-15 ms per touch (the rig's measured take-off error)"
+   },
+   {
+    "runs": 1000,
+    "noise": "gauss",
+    "amp_s": null,
+    "sigma_s": 0.01,
+    "physics_hz": 240,
+    "frame_quantisation_hz": null,
+    "per_touch": true,
+    "shared_offset_s": 0.0,
+    "success": {
+     "cube 1": 1.0,
+     "ship 1": 1.0,
+     "cube 2": 0.998,
+     "ship 2": 0.993
+    },
+    "deaths_by_x": {
+     "16860": 1,
+     "16950": 1,
+     "25710": 2,
+     "25740": 3
+    },
+    "label": "gaussian sd 10 ms per touch"
+   },
+   {
+    "runs": 1000,
+    "noise": "gauss",
+    "amp_s": null,
+    "sigma_s": 0.006,
+    "physics_hz": 240,
+    "frame_quantisation_hz": null,
+    "per_touch": true,
+    "shared_offset_s": 0.0,
+    "success": {
+     "cube 1": 1.0,
+     "ship 1": 1.0,
+     "cube 2": 1.0,
+     "ship 2": 1.0
+    },
+    "deaths_by_x": {},
+    "label": "gaussian sd 6 ms per touch (arm spec)"
+   },
+   {
+    "runs": 1000,
+    "noise": "uniform",
+    "amp_s": 0.015,
+    "sigma_s": null,
+    "physics_hz": 240,
+    "frame_quantisation_hz": null,
+    "per_touch": true,
+    "shared_offset_s": 0.02,
+    "success": {
+     "cube 1": 1.0,
+     "ship 1": 1.0,
+     "cube 2": 0.993,
+     "ship 2": 0.993
+    },
+    "deaths_by_x": {
+     "16860": 7
+    },
+    "label": "uniform +/-15 ms per touch + clock offset wrong by up to +/-20 ms (same for every touch)"
+   },
+   {
+    "runs": 1000,
+    "noise": "uniform",
+    "amp_s": 0.015,
+    "sigma_s": null,
+    "physics_hz": 240,
+    "frame_quantisation_hz": 60,
+    "per_touch": true,
+    "shared_offset_s": 0.0,
+    "success": {
+     "cube 1": 1.0,
+     "ship 1": 1.0,
+     "cube 2": 1.0,
+     "ship 2": 0.998
+    },
+    "deaths_by_x": {
+     "25710": 2
+    },
+    "label": "uniform +/-15 ms per touch + extra 60 fps quantisation (double counts the frame delay)"
+   },
+   {
+    "runs": 1000,
+    "noise": "uniform",
+    "amp_s": 0.015,
+    "sigma_s": null,
+    "physics_hz": 240,
+    "frame_quantisation_hz": null,
+    "per_touch": false,
+    "shared_offset_s": 0.0,
+    "success": {
+     "cube 1": 1.0,
+     "ship 1": 1.0,
+     "cube 2": 1.0,
+     "ship 2": 0.636
+    },
+    "deaths_by_x": {
+     "25350": 2,
+     "25380": 13,
+     "25410": 45,
+     "25440": 8,
+     "25650": 133,
+     "25680": 14,
+     "25710": 54,
+     "25740": 25,
+     "25770": 13,
+     "25800": 19,
+     "26010": 38
+    },
+    "label": "stress: uniform +/-15 ms on press and release independently"
+   },
+   {
+    "runs": 1000,
+    "noise": "gauss",
+    "amp_s": null,
+    "sigma_s": 0.01,
+    "physics_hz": 240,
+    "frame_quantisation_hz": null,
+    "per_touch": false,
+    "shared_offset_s": 0.0,
+    "success": {
+     "cube 1": 1.0,
+     "ship 1": 1.0,
+     "cube 2": 0.998,
+     "ship 2": 0.574
+    },
+    "deaths_by_x": {
+     "16860": 1,
+     "16950": 1,
+     "23370": 1,
+     "23700": 4,
+     "23730": 3,
+     "23910": 1,
+     "24360": 4,
+     "24810": 1,
+     "25050": 1,
+     "25320": 3,
+     "25350": 4,
+     "25380": 19,
+     "25410": 46,
+     "25440": 4,
+     "25470": 2,
+     "25500": 1,
+     "25650": 161,
+     "25680": 21,
+     "25710": 54,
+     "25740": 16,
+     "25770": 22,
+     "25800": 14,
+     "25830": 1,
+     "26010": 41
+    },
+    "label": "stress: gaussian sd 10 ms on press and release independently"
+   },
+   {
+    "runs": 1000,
+    "noise": "uniform",
+    "amp_s": 0.015,
+    "sigma_s": null,
+    "physics_hz": 60,
+    "frame_quantisation_hz": null,
+    "per_touch": true,
+    "shared_offset_s": 0.0,
+    "success": {
+     "cube 1": 1.0,
+     "ship 1": 1.0,
+     "cube 2": 0.0,
+     "ship 2": 0.0
+    },
+    "deaths_by_x": {
+     "20970": 1000
+    },
+    "label": "60 Hz physics model, uniform +/-15 ms per touch"
+   }
+  ],
+  "hitbox_sensitivity_section1": {
+   "hazard hitboxes x0.5": 1.0,
+   "hazard hitboxes x1.5": 1.0,
+   "hazard hitboxes x2.0": 1.0,
+   "inner box 6 x 6": 1.0,
+   "inner box 15 x 15": 1.0
+  },
+  "jump_strength_variants": [
+   {
+    "section": "cube 1",
+    "jump": "peak 2.24 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.24 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.17 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.17 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.32 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.32 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.24 blocks, air 413 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.24 blocks, air 413 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.24 blocks, air 421 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "peak 2.24 blocks, air 421 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "OpenGD constants (peak 2.22, air 436 ms)",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 1",
+    "jump": "OpenGD constants (peak 2.22, air 436 ms)",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.24 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.24 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.17 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.17 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.29 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.29 blocks, air 417 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.24 blocks, air 413 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.24 blocks, air 413 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.24 blocks, air 421 ms",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "peak 2.24 blocks, air 421 ms",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "OpenGD constants (peak 2.22, air 436 ms)",
+    "uniform_per_touch_s": 0.015,
+    "runs": 300,
+    "success": 1.0
+   },
+   {
+    "section": "cube 2",
+    "jump": "OpenGD constants (peak 2.22, air 436 ms)",
+    "uniform_per_touch_s": 0.03,
+    "runs": 300,
+    "success": 0.9433333333333334
+   }
+  ],
+  "nominal_full_run": {
+   "240hz": "completes the level",
+   "60hz": "dies at x 20980 (model t 67.33 s)"
+  }
+ },
+ "generated_by": "answer_key.py (see answer_key/README.md)",
+ "ipad_findings": {
+  "clock": "rig clock = model time + 0.025 s at the start of the level (21 Dec 16:30).",
+  "jump": "8 filmed jumps: air 417 ms (413-418), peak 2.24 blocks (2.22-2.25), launch ~21.4 blocks/s, gravity ~103 blocks/s^2. OpenGD measured the same way: 436 ms, 2.22 blocks. Fitted cube constants: jump 11.817841, gravity 1.060229.",
+  "v2_results": "Section 1: 10/14 attempts through (failures at presses 13-15). Ship 1: 7/7. Cube 2 deaths at rig 43.0 s (x2, after press 38), 46.5 (press 45), 50.4 (press 48), 54.1 (x4, press 54: cube did not leave the ground).",
+  "model_vs_ipad": "With the fitted jump the model gives the v2 key 100% at +/-15 ms in section 1 and in cube 2, so the jump arc does not explain those deaths. Shifting all cube-2 presses 30 ms earlier removed the 43-50 s deaths, i.e. the presses were ~30 ms late in game time there although they were on time at the start. Most likely the game clock and the rig clock drift apart (about 0.07%, ~30 ms by 45 s) or the start reference varies. Check: on video, read the rig clock when the cube enters the cube portal (model 40.19 s, x 12523) and the second ship portal (model 73.5 s, x 22903). If the offset there is not +0.025 s, use t_rig = offset_start + t_model * (1 + drift) with the drift from those two points."
+ }
+}
