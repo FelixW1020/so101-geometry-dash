@@ -8,7 +8,7 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 17:55 CT)
+## Where things stand (updated 21 Dec 2026, 21:30 CT)
 
 - **LEVEL COMPLETE (17:31).** The SO-101 played all of Stereo Madness by itself: 95 presses
   computed from the official level file, timed from its scene camera's view of the attempt's
@@ -18,13 +18,16 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
 
   ![progress](docs/img/25_progress.png)
 
-- **How reliable:** the first cube section was cleared in 10 of 14 attempts with its own key and in
-  all 13 full-level attempts with v2; the first ship section in every full-level attempt; the
-  second cube section is where most attempts still end (walls at 43 s and 54.1 s). One complete run
-  in 4 attempts of the final configuration; not yet measured over many attempts.
-- **Next, if continued:** repeat the winning key many times for a completion rate; the drift
-  (~0.4 ms per second of level) as a proper correction rather than a step; the learning pipeline
-  (model B) trained on recorded play, as the first plan intended.
+- **Repeat runs (17:56-21:25), filmed on a phone:** the best came within two seconds of the end
+  (the game's "So close" badge), then 96%, 89% and 80%. No second completion that evening.
+  [Highlight reel](docs/media/phone/highlight_reel.mp4) and [clips](docs/media/phone/).
+- **What the evening fixed** (details in "Evening: the repeat runs" below): a scheduler bug that
+  dropped 1 in ~300 presses and releases; start detection with a one-digit attempt counter; live
+  timing correction from the camera (the iPad's delay drifts 10-30 ms in a session); the hold
+  lengths of the final ship flight; three presses re-centred from footage of their deaths.
+- **Next, if continued:** a completion rate over many attempts with the evening's fixes
+  (`answer_key/fixed_v7.json`, `--live-timing`); the hold-length check at the start of every
+  session; the learning pipeline (model B) trained on recorded play, as the first plan intended.
 - **Changes to the plan:** space bar instead of leader-arm teleop; model A (ACT) dropped; Felix
   asked for play from an answer key, so the arm plays from a key computed from the level file and
   a simulation of the game (none exists online); the learning code is built but not yet trained.
@@ -553,6 +556,95 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   from the level file and OpenGD's physics, with each press at the centre of its safe window; and
   corrections measured on the real game (the offset, the release delay, the drift step, one press).
   The simulation-only refinements (v3, v4) did worse on the iPad than the first key.
+
+### Evening: the repeat runs (17:56-21:25)
+Felix wanted the completion again on his phone. It came close several times but did not repeat
+that evening; what the runs found and fixed is below. Around 18:50 Felix asked me to stop tuning
+by trial and fix the causes instead. From then on every change came from a measurement: footage of
+the deaths, the level model, or a test on the iPad.
+
+**Videos (phone):** [highlight reel](docs/media/phone/highlight_reel.mp4) (37 s), plus
+[close-up](docs/media/phone/p1_closeup_stylus_tapping.mp4),
+[the start into the first ship section](docs/media/phone/p2_level_start_through_first_ship.mp4),
+[one attempt, 0-54 s](docs/media/phone/p3_full_attempt_to_54s.mp4),
+[an 80% run, second half](docs/media/phone/p4_80pct_attempt_second_half.mp4) and three shorter
+clips in [docs/media/phone/](docs/media/phone/). The clips are trimmed and silent.
+
+- **Screen recording slows the game (17:56-18:20).** With the iPad recording its own screen, the
+  game stuttered slightly, and presses fixed to real time landed early or late. Filming moved to a
+  phone. The in-game timing calibration then drifted +5, +18, +33 ms over 20 minutes. The best
+  attempt (18:08) died about a second from the end, with the game's "So close" badge. A restart of
+  the iPad (18:28) brought its timing back.
+- **The final ship flight (18:35-19:20).** After 17:31, every attempt that reached 80 s died there.
+  The ship's height in every flight, tracked from the camera and laid over the level model's
+  flight:
+
+  ![ship flights](docs/img/30_ship_flights_vs_model.png)
+
+  - The model matches the real flights closely up to 80 s.
+  - After 80 s the ship flies 3.5 s with six short holds and nothing to land on. The real flights
+    split there: the completion went low, the failures high, into the hanging spikes.
+  - In the model this flight survives only if the holds come out within about ±5-10 ms of the key.
+  - **Measured on the test page** with `replay_on_page.py`, which plays the key's presses on the page
+    (4 replays, 131 touches): the iPad registered the end of a long hold about 22 ms sooner, relative
+    to its start, than the arm's commands. So with the 40 ms release delay set earlier, every hold
+    came out about 18 ms long. The model with those measured holds dies at 82.3 s, like the real
+    attempts.
+  - **Fix:** presses 90-95 release 18 ms earlier. Model, 300 runs with the measured scatter: 0% → 86%
+    complete. Shortening presses 85-89 as well made the ship clip a step at 75 s (19:22), so only
+    90-95 changed.
+- **Start detection with a one-digit counter (19:22).** The restart relaunched the game, so its
+  attempt counter started again at 1. With one digit the number was sometimes not found next to
+  the word, and the detector fell back to where a 3-digit counter starts: the start came out 120-130
+  ms late, and two attempts died at press 2. Once, a new word's first frame scored just under the
+  threshold and blocked the detector, so a restart was missed.
+  - **Fix:** the start comes from the text's measured width (this attempt's, else the last one's),
+    and a new word counts if no frame in the last 10 reached 0.7.
+  - **Checked** on the 19:21 recording: both late starts corrected, the missed restart found, the
+    other starts unchanged within 2 ms.
+- **The scheduler dropped presses (found 19:55).** The thread that sends each press and release
+  decided which events were due and which to keep with two separate clock readings. An event that
+  came due between them was in neither list.
+  - Across the day: 32 of ~10,000 events (22 releases, 10 presses), in 29 of 173 attempts. A
+    dropped release left the touch held, so the cube re-jumped on every landing. A dropped press was
+    a missed jump. Many deaths put down to timing scatter were this.
+  - **Fix:** one clock reading per pass. Stress test of 3,000 events: old code 26 dropped, new 0.
+- **Live timing correction (19:35).** The take-off timing drifted from run to run: the good runs
+  took off 3-7 ms before the key; after the restart, 23-33 ms before; 19:22, 2.5 ms before; 19:30,
+  10 ms after.
+  - `--live-timing`: the camera times every ground jump's take-off from a parabola fitted to the
+    cube's height. The remaining presses shift to keep the median where the good runs had it.
+  - Run offline on the 19:30 recording, it would have moved the offset from 0.256 to 0.265-0.284
+    within the first attempt.
+  - Live, it held the timing all evening, with offsets between 0.23 and 0.29.
+- **Self-correction:** deaths well before the furthest point reached are noise. A lone death at
+  press 61 had dropped the work on presses 91-92. Now only deaths within 1.5 s of the furthest
+  point are acted on.
+- **Presses re-centred from footage of their deaths:**
+  - **Press 29:** 20 ms earlier. Its survivors took off about 40 ms earlier than its death did.
+  - **Press 38:** 35 ms earlier. At the key time the cube reaches the base of the right pillar and
+    only hops; the completion took off about 20 ms early.
+  - **Press 54, the triple spike:** 32 ms earlier. Late jumps hit the first spike; jumps about 48 ms
+    earlier landed on the third. The new time is between the two.
+- **Tried and dropped:**
+  - Longer holds for the 18 "held through the landing" presses. Each releases only 22-24 ms after
+    the landing it has to cover. The model saw no difference. In the game, 3 of 10 attempts died at
+    44-46 s with them, against 0 of 32 without, so they were reverted. Every press in the key turned
+    out to have the same 22-24 ms margin, a minimum-hold rule of the solver.
+  - A level-scroll tracker from the camera. The shift-matching locked onto the background, which
+    moves at ~3% of the level's speed. A comparison of the level's drift between attempts that I
+    had reported from it was wrong; I told Felix and withdrew it.
+- **My mistakes:**
+  - The test page's server timed touches with a clock fixed at start-up, which had drifted 220 ms
+    from the Mac's clock by 18:39. That skewed the tap timings I reported in the afternoon. It now
+    uses the Mac's clock.
+  - Several restarts of runs to try changes, before Felix asked for causes rather than trials.
+- **Results:** in the 20:52 run all 7 attempts cleared the first half and died in the second cube
+  section. The best of the evening after the fixes was 89% (20:40); the 80% run (21:23) is the
+  phone clip. After moving
+  the iPad (20:45) it was recalibrated: the ArUco screen check, a new aim, and the hold lengths
+  re-measured on the page. The keys: `answer_key/fixed_v7.json` (all the corrections) and
+  `answer_key/completed_level.json` (the one that completed).
 
 ### Work split (14:10)
 - Felix asked for agents. Two build the software that doesn't need the arm: game perception
