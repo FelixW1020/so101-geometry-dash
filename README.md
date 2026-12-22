@@ -4,10 +4,14 @@ A low-cost SO-101 robot arm plays Geometry Dash's first level (Stereo Madness) o
 has a camera for eyes and a stylus for a finger. There are no hacks into the game or the iPad, and
 no human input while it plays. **On 21 Dec 2026 at 17:31 it completed the level by itself.**
 
-[![the arm completes the level](docs/img/27_level_complete_frames.jpg)](docs/media/26_level_complete.mp4)
+[![the arm completes the level](docs/img/gif/level_complete_end.gif)](docs/media/26_level_complete.mp4)
 
-**▶ [Level complete](docs/media/26_level_complete.mp4)**, filmed by the robot's own cameras ·
-**▶ [Highlight reel](docs/media/phone/highlight_reel.mp4)**, filmed on a phone (37 s)
+*The last 10 seconds of the run that completed the level, ending on the game's own "Level Complete"
+screen. Left: the iPad's screen as the robot's camera sees it; right: its scene and wrist cameras.*
+
+**▶ [Level complete, the whole run](docs/media/26_level_complete.mp4)** (92 s) ·
+**▶ [Highlight reel](docs/media/phone/highlight_reel.mp4)**, filmed on a phone (37 s). The videos
+download when clicked: GitHub doesn't play videos stored in a repository.
 
 ## How it works, in one map
 
@@ -51,10 +55,12 @@ flowchart TD
 
 ## Watch it
 
+Each preview loops a few seconds; click it for the full clip (it downloads).
+
 | | | | |
 |---|---|---|---|
-| [![reel](docs/img/phone/highlight_reel.jpg)](docs/media/phone/highlight_reel.mp4)<br/>**Highlight reel** (37 s) | [![close-up](docs/img/phone/p1_closeup_stylus_tapping.jpg)](docs/media/phone/p1_closeup_stylus_tapping.mp4)<br/>**Close-up:** the arm tapping (21 s) | [![start and ship](docs/img/phone/p2_level_start_through_first_ship.jpg)](docs/media/phone/p2_level_start_through_first_ship.mp4)<br/>**The start, into the first ship section** (42 s) | [![full attempt](docs/img/phone/p3_full_attempt_to_54s.jpg)](docs/media/phone/p3_full_attempt_to_54s.mp4)<br/>**One attempt, 0 to 54 s** (53 s) |
-| [![80 percent](docs/img/phone/p4_80pct_attempt_second_half.jpg)](docs/media/phone/p4_80pct_attempt_second_half.mp4)<br/>**An 80% run**, its second half (34 s) | [![first section](docs/img/phone/p5_first_section_front.jpg)](docs/media/phone/p5_first_section_front.mp4)<br/>**First section** (20 s) | [![first ship](docs/img/phone/p6_first_ship_front.jpg)](docs/media/phone/p6_first_ship_front.mp4)<br/>**Around the first ship section** (25 s) | [![short](docs/img/phone/p7_first_section_short.jpg)](docs/media/phone/p7_first_section_short.mp4)<br/>**Short clip** (8 s) |
+| [![reel](docs/img/gif/highlight_reel.gif)](docs/media/phone/highlight_reel.mp4)<br/>**Highlight reel** (37 s) | [![close-up](docs/img/gif/p1.gif)](docs/media/phone/p1_closeup_stylus_tapping.mp4)<br/>**Close-up:** the arm tapping (21 s) | [![start and ship](docs/img/gif/p2.gif)](docs/media/phone/p2_level_start_through_first_ship.mp4)<br/>**The start, into the first ship section** (42 s) | [![full attempt](docs/img/gif/p3.gif)](docs/media/phone/p3_full_attempt_to_54s.mp4)<br/>**One attempt, 0 to 54 s** (53 s) |
+| [![80 percent](docs/img/gif/p4.gif)](docs/media/phone/p4_80pct_attempt_second_half.mp4)<br/>**An 80% run**, its second half (34 s) | [![first section](docs/img/gif/p5.gif)](docs/media/phone/p5_first_section_front.mp4)<br/>**First section** (20 s) | [![first ship](docs/img/gif/p6.gif)](docs/media/phone/p6_first_ship_front.mp4)<br/>**Around the first ship section** (25 s) | [![short](docs/img/gif/p7.gif)](docs/media/phone/p7_first_section_short.mp4)<br/>**Short clip** (8 s) |
 
 From the robot's own cameras: [**level complete**](docs/media/26_level_complete.mp4) ·
 [78% run](docs/media/24_best_run_78pct.mp4) · [first section cleared](docs/media/22_first_section_clear.mp4) ·
