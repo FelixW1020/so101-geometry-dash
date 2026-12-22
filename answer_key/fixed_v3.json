@@ -1,0 +1,386 @@
+{
+ "level": "Stereo Madness",
+ "note": "answer_key/stereo_madness_v2.json (95 presses, full level; model time) + 0.025 s; presses after 40.3 s moved 30 ms earlier (test of a late drift); press 55 moved 30 ms later by the self-correction (after attempt 1 died at 54.7 s). Completed the level on 21 Dec 2026, 17:31.; presses 90-95 (the open flight from 79.96 s, no surface to reset on) release 18 ms earlier: the test page (21 Dec 19:10-19:17, 4 replays) shows long holds release 22 ms early, so with --release-delay 0.04 they registered 18 ms long, which the level model shows is fatal at 82.3 s (as the 18:06-18:45 attempts died). Presses 85-89 keep their old releases: shortening them too made the ship clip the funnel step at 75.0 s (19:22).; press 29 (platform staircase, 22.2 s) 20 ms earlier: its survivors took off ~40 ms earlier than its deaths (13 attempts measured), and the iPad-fitted jump model (v4) centres it 46 ms earlier than this key; the 18 'held through the landing' presses release later (middle of their release window, or 0.21 s before the next press): the solver's fixed 0.12 s touches released only 22-24 ms after the landing they must cover; press 38 (pillar jump, 42.85 s) 15 ms earlier: its survivors took off ~8 ms before their run's typical timing, its deaths were late jumps",
+ "presses": [
+  {
+   "t_down": 1.4875,
+   "t_up": 1.6075
+  },
+  {
+   "t_down": 2.9938,
+   "t_up": 3.1138
+  },
+  {
+   "t_down": 4.4729,
+   "t_up": 4.5929
+  },
+  {
+   "t_down": 4.85,
+   "t_up": 5.0629
+  },
+  {
+   "t_down": 5.2729,
+   "t_up": 5.3929
+  },
+  {
+   "t_down": 7.5042,
+   "t_up": 7.6242
+  },
+  {
+   "t_down": 8.0333,
+   "t_up": 8.1533
+  },
+  {
+   "t_down": 9.0104,
+   "t_up": 9.1304
+  },
+  {
+   "t_down": 9.6708,
+   "t_up": 9.7908
+  },
+  {
+   "t_down": 10.3854,
+   "t_up": 10.5054
+  },
+  {
+   "t_down": 11.2146,
+   "t_up": 11.3346
+  },
+  {
+   "t_down": 11.9625,
+   "t_up": 12.0825
+  },
+  {
+   "t_down": 12.325,
+   "t_up": 12.515
+  },
+  {
+   "t_down": 12.725,
+   "t_up": 12.915
+  },
+  {
+   "t_down": 13.125,
+   "t_up": 13.245
+  },
+  {
+   "t_down": 13.525,
+   "t_up": 13.645
+  },
+  {
+   "t_down": 13.9479,
+   "t_up": 14.0679
+  },
+  {
+   "t_down": 14.6896,
+   "t_up": 14.8096
+  },
+  {
+   "t_down": 15.425,
+   "t_up": 15.545
+  },
+  {
+   "t_down": 17.1437,
+   "t_up": 17.2637
+  },
+  {
+   "t_down": 17.55,
+   "t_up": 17.67
+  },
+  {
+   "t_down": 18.6083,
+   "t_up": 18.7283
+  },
+  {
+   "t_down": 19.075,
+   "t_up": 19.195
+  },
+  {
+   "t_down": 19.8792,
+   "t_up": 19.9992
+  },
+  {
+   "t_down": 20.6354,
+   "t_up": 20.7554
+  },
+  {
+   "t_down": 21.0083,
+   "t_up": 21.1983
+  },
+  {
+   "t_down": 21.4083,
+   "t_up": 21.5283
+  },
+  {
+   "t_down": 21.8083,
+   "t_up": 21.9283
+  },
+  {
+   "t_down": 22.2092,
+   "t_up": 22.3292
+  },
+  {
+   "t_down": 29.8641,
+   "t_up": 30.2474
+  },
+  {
+   "t_down": 30.8307,
+   "t_up": 31.2141
+  },
+  {
+   "t_down": 32.4333,
+   "t_up": 32.95
+  },
+  {
+   "t_down": 34.3794,
+   "t_up": 35.0294
+  },
+  {
+   "t_down": 35.4794,
+   "t_up": 36.2127
+  },
+  {
+   "t_down": 37.4555,
+   "t_up": 38.0055
+  },
+  {
+   "t_down": 41.6263,
+   "t_up": 41.7462
+  },
+  {
+   "t_down": 42.0013,
+   "t_up": 42.4721
+  },
+  {
+   "t_down": 42.8321,
+   "t_up": 42.9521
+  },
+  {
+   "t_down": 43.8346,
+   "t_up": 43.9546
+  },
+  {
+   "t_down": 44.2012,
+   "t_up": 44.3767
+  },
+  {
+   "t_down": 44.5867,
+   "t_up": 44.7621
+  },
+  {
+   "t_down": 44.9721,
+   "t_up": 45.1475
+  },
+  {
+   "t_down": 45.3575,
+   "t_up": 45.5392
+  },
+  {
+   "t_down": 45.7492,
+   "t_up": 45.9412
+  },
+  {
+   "t_down": 46.1512,
+   "t_up": 46.2712
+  },
+  {
+   "t_down": 47.5471,
+   "t_up": 47.6671
+  },
+  {
+   "t_down": 48.4117,
+   "t_up": 48.5317
+  },
+  {
+   "t_down": 50.1992,
+   "t_up": 50.3192
+  },
+  {
+   "t_down": 50.5888,
+   "t_up": 50.7087
+  },
+  {
+   "t_down": 51.2679,
+   "t_up": 51.3879
+  },
+  {
+   "t_down": 51.7012,
+   "t_up": 51.8212
+  },
+  {
+   "t_down": 52.4825,
+   "t_up": 52.6025
+  },
+  {
+   "t_down": 53.2075,
+   "t_up": 53.3275
+  },
+  {
+   "t_down": 54.0221,
+   "t_up": 54.1421
+  },
+  {
+   "t_down": 54.7333,
+   "t_up": 54.8533
+  },
+  {
+   "t_down": 55.4096,
+   "t_up": 55.5296
+  },
+  {
+   "t_down": 56.2554,
+   "t_up": 56.3754
+  },
+  {
+   "t_down": 56.6283,
+   "t_up": 56.8079
+  },
+  {
+   "t_down": 57.0179,
+   "t_up": 57.21
+  },
+  {
+   "t_down": 57.42,
+   "t_up": 57.54
+  },
+  {
+   "t_down": 58.8908,
+   "t_up": 59.0108
+  },
+  {
+   "t_down": 60.3554,
+   "t_up": 60.4754
+  },
+  {
+   "t_down": 61.27,
+   "t_up": 61.39
+  },
+  {
+   "t_down": 61.8429,
+   "t_up": 61.9629
+  },
+  {
+   "t_down": 62.2138,
+   "t_up": 62.3933
+  },
+  {
+   "t_down": 62.6033,
+   "t_up": 62.7954
+  },
+  {
+   "t_down": 63.0054,
+   "t_up": 63.1254
+  },
+  {
+   "t_down": 63.4387,
+   "t_up": 63.5587
+  },
+  {
+   "t_down": 64.1929,
+   "t_up": 64.5387
+  },
+  {
+   "t_down": 64.7887,
+   "t_up": 64.9087
+  },
+  {
+   "t_down": 65.2512,
+   "t_up": 65.3712
+  },
+  {
+   "t_down": 66.3221,
+   "t_up": 66.4421
+  },
+  {
+   "t_down": 67.1179,
+   "t_up": 67.2379
+  },
+  {
+   "t_down": 68.1033,
+   "t_up": 68.2233
+  },
+  {
+   "t_down": 68.5804,
+   "t_up": 68.7004
+  },
+  {
+   "t_down": 69.0242,
+   "t_up": 69.1442
+  },
+  {
+   "t_down": 69.4846,
+   "t_up": 69.6046
+  },
+  {
+   "t_down": 69.9096,
+   "t_up": 70.0296
+  },
+  {
+   "t_down": 70.895,
+   "t_up": 71.015
+  },
+  {
+   "t_down": 71.2679,
+   "t_up": 71.5408
+  },
+  {
+   "t_down": 71.9992,
+   "t_up": 72.1192
+  },
+  {
+   "t_down": 72.4221,
+   "t_up": 72.5996
+  },
+  {
+   "t_down": 72.8096,
+   "t_up": 73.1221
+  },
+  {
+   "t_down": 73.3388,
+   "t_up": 73.4588
+  },
+  {
+   "t_down": 74.173,
+   "t_up": 74.523
+  },
+  {
+   "t_down": 75.4178,
+   "t_up": 75.8053
+  },
+  {
+   "t_down": 77.1251,
+   "t_up": 77.4585
+  },
+  {
+   "t_down": 78.2972,
+   "t_up": 78.5639
+  },
+  {
+   "t_down": 79.2139,
+   "t_up": 79.9198
+  },
+  {
+   "t_down": 80.1698,
+   "t_up": 80.4518
+  },
+  {
+   "t_down": 80.8365,
+   "t_up": 81.1185
+  },
+  {
+   "t_down": 81.4865,
+   "t_up": 81.7518
+  },
+  {
+   "t_down": 82.0698,
+   "t_up": 82.2518
+  },
+  {
+   "t_down": 82.5198,
+   "t_up": 82.7018
+  },
+  {
+   "t_down": 83.0698,
+   "t_up": 83.3851
+  }
+ ]
+}

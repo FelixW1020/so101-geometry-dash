@@ -23,7 +23,10 @@ const logPath = process.argv[3] || path.join(__dirname, "..", "runs", "tap_event
 fs.mkdirSync(path.dirname(logPath), { recursive: true });
 const log = fs.createWriteStream(logPath, { flags: "a" });
 const page = path.join(__dirname, "index.html");
-const now = () => performance.timeOrigin + performance.now();
+// The Mac's wall clock, the same one Python's time.time() reads. (Until 21 Dec 18:40 this was
+// performance.timeOrigin + performance.now(): fixed at start-up plus a monotonic count, which had
+// drifted 220 ms from the wall clock after 7 hours.)
+const now = () => Date.now();
 
 let state = { mode: "markers", seq: 0 };
 
