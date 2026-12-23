@@ -59,7 +59,8 @@ class Log:
         with self.lock:
             self.rows.append(row)
             if self.f:
-                self.f.write(json.dumps(row) + "\n")
+                # default=float: numpy numbers (23 Dec: a float32 in "word_start_position" crashed a run)
+                self.f.write(json.dumps(row, default=float) + "\n")
                 self.f.flush()
 
 

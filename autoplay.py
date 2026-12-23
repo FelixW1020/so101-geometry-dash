@@ -46,6 +46,8 @@ from play import Log, Tapper  # noqa: E402
 from screen import rectify  # noqa: E402
 from snap import camera_indices  # noqa: E402
 from tap_test import measured_height, poses  # noqa: E402
+import shipfb  # noqa: E402
+from shipfb import icon_mask  # noqa: E402
 
 SMALL = (148, 102)
 MID = (296, 204)               # for finding the word "ATTEMPT"
@@ -111,10 +113,10 @@ def cube_top(g: np.ndarray) -> float:
     return float("nan") if not len(rows) else (rows.min() + CUBE_ROWS[0] * H) / H
 
 
-def cube_height(c_mid: np.ndarray) -> float:
-    """Height of the cube (0 bottom .. 1 top of the 296x204 picture) from its green colour in its columns."""
-    hsv = cv2.cvtColor(c_mid[:, 74:134], cv2.COLOR_BGR2HSV)
-    m = (hsv[..., 0] >= 57) & (hsv[..., 0] <= 85) & (hsv[..., 1] > 40) & (hsv[..., 2] > 80)
+def cube_height(c_mid: np.ndarray, icon: str = "green") -> float:
+    """Height of the cube (0 bottom .. 1 top of the 296x204 picture) from its colour in its columns
+    (green: Felix's usual icon; white: for levels with green backgrounds, such as Jumper)."""
+    m = icon_mask(c_mid[:, 74:134], icon)
     ys = np.where(m)[0]
     return 1 - float(np.median(ys)) / c_mid.shape[0] if len(ys) >= 8 else float("nan")
 
@@ -225,6 +227,24 @@ class Scheduler(threading.Thread):
             self.plan = sorted(plan)
             self.tapper.set_key(False)
 
+    def when(self, i: int, down: bool) -> float | None:
+        """Mac time at which press i's touch-down (down=True) or release is due; None once sent."""
+        with self.lock:
+            for t, d, j in self.plan:
+                if j == i and d == down:
+                    return t
+        return None
+
+    def adjust(self, i: int, down: bool, dt: float) -> bool:
+        """Move one event (press i's touch-down or release) by dt seconds if it has not been sent."""
+        with self.lock:
+            for k, (t, d, j) in enumerate(self.plan):
+                if j == i and d == down:
+                    self.plan[k] = (t + dt, d, j)
+                    self.plan.sort()
+                    return True
+        return False
+
     def run(self):
         while not self.stopping:
             with self.lock:
@@ -239,6 +259,93 @@ class Scheduler(threading.Thread):
                 self.tapper.set_key(down)
                 self.log("key_down" if down else "key_up", key="schedule", i=i, late_ms=round(1000 * (time.time() - t), 1))
             time.sleep(0.001)
+
+
+# ---------------------------------------------------------------------------------------------
+# Geometry clock (22 Dec, Jumper): the start read from the scrolling "ATTEMPT" text was 30-60 ms
+# behind the game there. Known block edges (from the level file, stored in the key as
+# clock_edges) are found in the top band of the picture; where they are on screen, relative to
+# the player's fixed column, gives the game time directly.
+# ---------------------------------------------------------------------------------------------
+GEO_XC = 106.6                 # the player's screen column (px of 296): the game's camera keeps it there
+GEO_K = 180.0 / 311.58         # px of 296 per level unit (the level scrolls ~180 px/s at 311.58 units/s)
+GEO_U = 311.58                 # level units per second
+GEO_WIN_S, GEO_MIN_N, GEO_STEP_S = 3.0, 60, 0.005   # re-anchor from 3 s of edges, >= 60 of them, in >= 5 ms steps
+GEO_LO_S, GEO_HI_S = 0.02, 0.12                     # the correction stays in this range (22 Dec: +20..+90 ms)
+
+
+def geo_clock_errors(c_mid: np.ndarray, edges: np.ndarray, tau: float, win: float = 6.0) -> list[float]:
+    """For one frame whose game time is believed to be tau: how far ahead (s) the game really is,
+    from every known edge visible in the top band (one value per matched edge)."""
+    hsv = cv2.cvtColor(c_mid[1:66], cv2.COLOR_BGR2HSV)
+    prof = ((hsv[..., 1] < 80) & (hsv[..., 2] > 160)).sum(axis=0).astype(float)
+    sx_pred = GEO_XC + GEO_K * (edges - GEO_U * tau)
+    out = []
+    for sp in sx_pred[(sx_pred > 8) & (sx_pred < 288)]:
+        lo, hi = int(sp - win), int(sp + win) + 1
+        seg = prof[lo:hi]
+        if seg.max() < 5:
+            continue
+        j = int(np.argmax(seg))
+        if 0 < j < len(seg) - 1:
+            a, b, c = seg[j - 1], seg[j], seg[j + 1]
+            den = a - 2 * b + c
+            if den != 0:
+                j = j + 0.5 * (a - c) / den
+        out.append(float((sp - (lo + j)) / (GEO_K * GEO_U)))
+    return out
+
+
+def ship_feedback_step(fb: dict, tg: float, c_mid: np.ndarray, args, sched: "Scheduler", log) -> None:
+    """One camera frame for one ship section's filter: measure the ship (inside the section), then
+    decide the shift of every touch of the section that is about to be sent."""
+    filt = fb["filt"]
+    if fb["t_from"] - 0.02 <= tg <= fb["t_to"]:
+        fb["n_frames"] = fb.get("n_frames", 0) + 1
+        if fb["n_frames"] <= 6:            # the game's camera is still swinging into ship mode
+            return_now = True
+        else:
+            return_now = False
+        # The game's ship-mode view is the same in every level: fixed rows (22 Dec: detecting the dark
+        # floor/ceiling bands live gave 8-14 / 169-183 between runs; the frames show 19-20 / 188).
+        rows = (shipfb.ROW_CEIL, shipfb.ROW_FLOOR)
+        yr = filt.y_ref_at(tg)
+        if yr is not None and not return_now and rows is not None:
+            row_pred = shipfb.level_row(yr + float(filt.d[0]), rows)
+            meas_sd, how = None, "colour"
+            if shipfb.background_matches(c_mid, args.icon):
+                # 22 Dec: Jumper's background turns the icon's colour (pure green) at the first flip
+                ib = int(round((tg - fb["t_from"]) * fb["blocked_hz"]))
+                blk = fb["blocked"][ib] if 0 <= ib < len(fb["blocked"]) else []
+                row = shipfb.find_ship_row_contrast(c_mid, row_pred, blocked=blk)
+                meas_sd, how = 4.0, "contrast"
+            else:
+                row = shipfb.find_ship_row(c_mid, args.icon, row_pred)
+            y = shipfb.level_y(row, rows) if row is not None else float("nan")
+            innov = filt.update(tg, [y], meas_sd=meas_sd)
+            log("ship_meas", sec=fb["name"], how=how, t=round(tg, 4), row=None if row is None else round(row, 2),
+                y=None if y != y else round(y, 2), yref=round(yr, 2),
+                innov=None if innov is None or innov[0] != innov[0] else round(float(innov[0]), 2),
+                d=round(float(filt.d[0]), 2), v=round(float(filt.v[0]), 1), b_ms=round(1000 * float(filt.b[0]), 1),
+                dl_ms=round(1000 * float(filt.dl[0]), 1), rows=[round(r, 1) for r in rows])
+    now = time.time()
+    while fb["pending"]:
+        j, f = fb["pending"][0]
+        i_g = fb["j0"] + j
+        t_send = sched.when(i_g, f == 0)
+        if t_send is None:                  # already sent (or the attempt's plan was cleared)
+            filt.assume(j, f, 0.0)
+            fb["pending"].pop(0)
+            log("ship_shift", sec=fb["name"], i=i_g, release=bool(f), missed=True)
+            continue
+        if t_send - now > args.fb_lead:
+            break
+        delta = float(filt.decide(j, f, apply=not args.fb_dry_run)[0])
+        if not args.fb_dry_run:
+            sched.adjust(i_g, f == 0, delta)
+        fb["pending"].pop(0)
+        log("ship_shift", sec=fb["name"], i=i_g, release=bool(f), shift_ms=round(1000 * delta, 2),
+            applied=not args.fb_dry_run, d=round(float(filt.d[0]), 2), v=round(float(filt.v[0]), 1))
 
 
 def main() -> None:
@@ -266,6 +373,17 @@ def main() -> None:
     ap.add_argument("--press-ms", type=float, default=80)
     ap.add_argument("--release-ms", type=float, default=80)
     ap.add_argument("--min-hold", type=float, default=0.1)
+    ap.add_argument("--icon", choices=["green", "white"], default="green", help="the player's colour on camera")
+    ap.add_argument("--ship-feedback", action="store_true",
+                    help="steer the ship sections from the camera (the key needs ship_feedback, as jumper.json)")
+    ap.add_argument("--fb-dry-run", action="store_true",
+                    help="with --ship-feedback: compute and log the shifts but send every touch unshifted")
+    ap.add_argument("--fb-lead", type=float, default=0.05,
+                    help="s: decide a ship touch's shift this long before it is sent")
+    ap.add_argument("--geo-clock", action="store_true",
+                    help="correct the clock from where known block edges are on screen (key needs clock_edges)")
+    ap.add_argument("--geo-prior", type=float, default=0.045,
+                    help="s: how far ahead of the text-based start the game is assumed to be until measured")
     args = ap.parse_args()
     if not args.key and args.calibrate is None:
         sys.exit("give --key or --calibrate")
@@ -276,11 +394,26 @@ def main() -> None:
     if not tap or not rig.get("stylus_held") or st_.get("measured", "") > tap.get("saved", ""):
         sys.exit("Needs fresh tap poses (tap_setup.py after the last stylus measurement) and the stylus held.")
     corners = np.array(rig["screen"]["corners_hd"], float)
+    ship_fb = []
+    geo_edges = np.zeros(0)
+    press_section: list[str] = []
     if args.key:
-        key = json.loads(Path(args.key).read_text())["presses"]
+        key_full = json.loads(Path(args.key).read_text())
+        key = key_full["presses"]
         presses = [(p["t_down"], p["t_up"]) for p in key]
+        press_section = [p.get("section", "") for p in key]
+        if args.geo_clock:
+            geo_edges = np.array(key_full.get("clock_edges") or [], dtype=float)
+            if not len(geo_edges):
+                sys.exit("--geo-clock: this key has no clock_edges")
+        if args.ship_feedback:
+            ship_fb = key_full.get("ship_feedback") or []
+            if not ship_fb:
+                sys.exit("--ship-feedback: this key has no ship_feedback data")
     else:
         presses = [(args.calibrate, args.calibrate + 0.12)]
+        if args.ship_feedback:
+            sys.exit("--ship-feedback needs --key")
     hover, press, above = poses(tap, args.hover, args.press, 0.0)
     if args.tune and not args.key:
         sys.exit("--tune needs --key")
@@ -311,6 +444,8 @@ def main() -> None:
         print(f"Watching for attempts (logging to {out}). Ctrl-C to stop.", flush=True)
 
         state, seen, track, t0 = "wait", [], [], None
+        fbs: list[dict] = []
+        geo_corr, geo_buf = 0.0, []
         w_text = None           # width of "ATTEMPT N" (word left edge to number's right end), last measured
         off_eff = args.offset   # offset in use; --live-timing moves it with the measured take-offs
         u_hist: list[float] = []
@@ -400,6 +535,21 @@ def main() -> None:
                     late = [i for i, (td, _) in enumerate(presses) if t0 + td - off_eff <= time.time()]
                     press_off = {i: off_eff for i in range(len(presses))}   # offset each press was planned with
                     hist_t, hist_h, next_meas = [], [], 0
+                    geo_corr, geo_buf = 0.0, []
+                    if args.geo_clock and args.geo_prior:
+                        sched.shift(-args.geo_prior)      # the game is ahead of the text's start
+                        geo_corr = args.geo_prior
+                    fbs = []
+                    for sfb in ship_fb:   # one filter per ship section, fresh for every attempt
+                        j0, nj = sfb["first_event"], sfb["n_events"]
+                        filt = shipfb.ShipFilter(1, sfb["y_ref"], sfb["k0"], sfb["hz"], presses[j0:j0 + nj],
+                                                 sfb["sensitivity"], sfb["landings_t"], sfb["flips_t"],
+                                                 sfb.get("controller"))
+                        fbs.append({"name": sfb["section"], "filt": filt, "j0": j0,
+                                    "blocked": sfb.get("blocked", []), "blocked_hz": sfb.get("blocked_hz", 60),
+                                    "t_from": sfb["k0"] / sfb["hz"],
+                                    "t_to": (sfb["k0"] + len(sfb["y_ref"])) / sfb["hz"], "rows": [],
+                                    "pending": [(j, f) for j in range(nj) for f in (0, 1)]})
                     log("attempt", n=attempts, t0_cam=t0, speed=v, spread_ms=round(1000 * float(np.std(est)), 1), skipped=late)
                     print(f"attempt {attempts}: start {t0:.3f} (scroll {v:+.3f}/s); {len(presses)} presses scheduled"
                           + (f", {len(late)} already too late" if late else ""), flush=True)
@@ -408,10 +558,12 @@ def main() -> None:
                 cube.append((tf - t0, cube_top(g)))
                 if args.live_timing:
                     hist_t.append(tf - t0)
-                    hist_h.append(cube_height(c_mid))
+                    hist_h.append(cube_height(c_mid, args.icon))
                     while next_meas < len(presses) and tf - t0 > presses[next_meas][0] + 0.47:
                         i_m = next_meas
                         next_meas += 1
+                        if press_section and press_section[i_m].startswith("ship"):
+                            continue          # a ship touch is not a jump
                         lag = takeoff_lag(np.array(hist_t), np.array(hist_h), presses[i_m][0])
                         if lag is None:
                             continue
@@ -430,6 +582,27 @@ def main() -> None:
                                 if t0 + presses[j][0] - off_eff > now_:
                                     press_off[j] = new_off
                             off_eff = new_off
+                if args.geo_clock and len(geo_edges):
+                    tau = tf - t0 + geo_corr
+                    errs = geo_clock_errors(c_mid, geo_edges, tau)
+                    geo_buf += [(tau, e) for e in errs]
+                    geo_buf = [q for q in geo_buf if q[0] > tau - GEO_WIN_S]
+                    if len(geo_buf) >= GEO_MIN_N:
+                        vals = np.array([e for _, e in geo_buf])
+                        vals = vals[np.abs(vals - np.median(vals)) < 0.012]   # drop stray matches
+                        if len(vals) >= GEO_MIN_N // 2:
+                            est = float(np.mean(vals))
+                            if GEO_STEP_S <= abs(est) < 0.08:
+                                new = min(max(geo_corr + est, GEO_LO_S), GEO_HI_S)
+                                est = new - geo_corr
+                                if abs(est) > 1e-6:
+                                    sched.shift(-est)         # the game is ahead by est: press earlier
+                                    geo_corr = new
+                                    geo_buf = [(t_, e_ - est) for t_, e_ in geo_buf]
+                                    log("geo_clock", t=round(tau, 3), step_ms=round(1000 * est, 1),
+                                        corr_ms=round(1000 * geo_corr, 1), n=int(len(vals)))
+                for fb in fbs:
+                    ship_feedback_step(fb, tf - t0 + geo_corr, c_mid, args, sched, log)
                 if tf - t0 > args.level_s + 10:   # no death, no restart: the level was completed
                     log("level_complete", n=attempts, t0_cam=t0)
                     print(f"attempt {attempts}: no restart {args.level_s + 10:.0f} s after its start - LEVEL COMPLETE", flush=True)

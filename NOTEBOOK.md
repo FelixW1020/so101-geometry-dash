@@ -8,7 +8,20 @@ file says how they got there.
 says what was tried, what happened, what was done instead, and how the result was checked, with a
 picture or clip from the cameras where one helps. Beliefs not yet checked go in "Not yet verified".
 
-## Where things stand (updated 21 Dec 2026, 21:30 CT)
+## Where things stand (updated 23 Dec 2026, 00:50 CT)
+
+- **JUMPER COMPLETE (23 Dec, 00:42).** The SO-101 played all of Jumper (level 7) by itself, two
+  days after Stereo Madness. Its two ship sections cannot be played from a fixed list of presses
+  (flown blind they survive about 15% of the time in simulation), so the arm now watches the ship
+  on camera and steers it. It moves each press and release by a few ms, through four gravity
+  portals and the stretches where the background turns the icon's colour.
+  - Also new: held presses for the cube, and a game clock corrected live from block edges on
+    screen.
+  - First evening's runs in the chart below; the details, failures included, in
+    "22 Dec 2026: Jumper" below.
+  - The key: `answer_key/jumper.json` (115 presses).
+
+  ![Jumper progress](docs/media/jumper_22dec_progress.png)
 
 - **LEVEL COMPLETE (17:31).** The SO-101 played all of Stereo Madness by itself: 95 presses
   computed from the official level file, timed from its scene camera's view of the attempt's
@@ -676,6 +689,313 @@ clips in [docs/media/phone/](docs/media/phone/). The clips are trimmed and silen
 - **The test page has been out of full screen since ~12:13** (Safari's bar showing; the page is
   1180x688). Tap setup and every tap test since ran that way. It does not matter for taps (the arm
   taps the same spot on the glass), and the game runs full screen.
+
+## 22 Dec 2026: Jumper (level 7)
+
+Felix (18:10): "i want you to beat jumper so start the calculations for it". This day is the
+calculation: the answer key and the model checks. Nothing has run on the iPad yet.
+
+### The level (18:14)
+- Same source as Stereo Madness: gmdkit's `data/gmd/official/Jumper.gmd`, kept out of git as
+  `answer_key/jumper.gmd`.
+- 2,813 objects, 85 s at normal speed, five sections:
+
+  | section | x | time |
+  |---|---|---|
+  | cube 1 | 0-6741 | 0-21.6 s |
+  | ship 1 | 6741-10103 | 21.6-32.4 s |
+  | cube 2 | 10103-16815 | 32.4-54.0 s |
+  | ship 2 | 16815-20167 | 54.0-64.7 s |
+  | cube 3 | 20167-26557 | 64.7-85.2 s |
+- New compared with Stereo Madness: 6 gravity flips (yellow portal: upside down; blue: back),
+  6 yellow orbs and 2 yellow pads. Pit spikes cover most of the floor in the cube sections, so the
+  cube hops between one-block-wide pillars, under more pillars hanging from above.
+
+  ![Jumper overview](answer_key/jumper/overview.png)
+
+### The simulator extended: `gdsim.py` (18:20-18:40)
+- The new rules, read from OpenGD's code (`PlayerObject.cpp`, `PlayLayer.cpp`):
+  - **Orb:** a jump in the air, only for a press that starts in the air. A ground jump or a
+    landing uses the press up. The finger can come down before the orb is reached, as long as it
+    is still down when the cube overlaps the orb.
+  - **Pad:** vy = 16 on contact, once.
+  - **Gravity flip:** vy is halved. Upside down, the cube lands under blocks and dies if it touches
+    the floor.
+  - **Hitboxes** from OpenGD's own table (`LongData.cpp`), no longer from memory: orb 36x36, pad
+    25x4, gravity portal 25x75, pit spikes 9x10.8 (answer_key.py had 9x7.2).
+- **Checked:** with answer_key.py's hitbox table, gdsim reproduces answer_key's run of the Stereo
+  Madness key step for step (completion at 240 Hz, the death at x 20980 at 60 Hz).
+- **My mistake:** the first run of that check had no end point. A finished level never dies, so it
+  looped until macOS killed it for memory. Every run now has an end and a 200 s cap.
+
+### Cube sections (18:40-19:00)
+- The Stereo Madness search (every reachable on-ground state, press or wait at each step), plus
+  decision states in the air within one tap of an unused orb.
+- Cube 1: 35 presses, 3 of them in the air for orbs. The path uses the pad, both orbs into the
+  flip portal, the upside-down run along the ceiling, and enters the ship portal:
+
+  ![cube 1](answer_key/jumper/cube1_nominal.png)
+
+- **Physics the video has not checked yet:** the cube's jump (5 arcs, as in Stereo Madness), the
+  orb at ±4%, the pad at OpenGD's literal 16 (lower with the fitted gravity), at the nominal 16.9
+  and 4% above, and the old pit-spike size. The key survives every one of them in all three cube
+  sections. Only "every hazard 20% larger" kills, in cube 2's upside-down corridor.
+- Each press then went to the middle of the overlap of its safe windows under all of those.
+  Narrowest common windows: 92 ms (cube 1), 104 ms (cube 2), 67 ms (cube 3).
+
+### Ship sections: open loop is not enough (19:00-19:45)
+- First plan, from a beam search over touches scored on 64 noisy copies: 26 touches, and only 27%
+  of the copies got through ship 1 (33% with a better score).
+- **The noise model:** per-event jitter sd 6 ms (press and release separately), a clock offset of
+  up to ±10 ms, a hold-length bias of up to ±8 ms, and the game reading input once per 60 fps
+  frame. The test page measured hold-length scatter of 8-12 ms (sd) on 21 Dec, so this is about
+  right.
+- **Why it fails:** hover rhythms were tested for 2 s from rest (hold and gap lengths on a grid,
+  256 noisy copies each). Every rhythm that keeps the ship level spreads the copies to an sd of
+  about 50 units. Only rhythms that fly at full speed straight up or down stay tight, and those
+  are no use in a 10-block corridor. Ship 1 has 2-3 s stretches with nothing to land on, and the
+  free band past its hanging spikes is about ±24-39 units.
+- **An assumption that failed:** that the stairs at each funnel's exit would catch the ship from
+  any height and line the copies up again. Tested: they catch only a narrow band of heights.
+- **Whole key, 300 noisy copies:** cube 1 100%, ship 1 15%, cube 2 93% of those, ship 2 65%,
+  cube 3 100%; 9% overall.
+
+### Camera feedback for the ship, in the simulator (19:45-20:30)
+- **The idea:** the scene camera sees the ship (0.24 s late, 30 frames a second). A small Kalman
+  filter estimates how far the ship is from the planned path and how fast that is changing. Every
+  press and release is decided 0.06 s before it is due, and moves by at most ±15 ms to bring the
+  ship back. In ship mode the game's view does not move up or down, so screen height is level
+  height.
+- **First version:** ship 1 went from 14% to 50%, but ship 2 fell from 60% to 6.5%. Ship 2's path
+  lands on or slides along a block 11 times, which resets the error for free, and the filter kept
+  "correcting" errors a landing had already removed. Resetting the filter at planned landings
+  gave 20%. Gentler corrections (0.5 s look-ahead, ±15 ms at most) gave ship 1 54% and ship 2
+  65.5%.
+- **Routes for a steered ship:** with feedback, the best route is the one with the most clearance,
+  not the one that survives best blind. Ship 1's best route keeps 31.5 units from every spike and
+  block. With feedback, 94% of the copies get through it; without, 13%.
+- **A search that failed, and its fix:** the first route search for ship 2 returned only routes
+  with zero clearance. It kept the partial routes with the most clearance so far, and those often
+  left the ship low just before a block. It now first computes a target line (the largest
+  clearance any path can keep, with the slope limited to what the ship can fly), and scores
+  partial routes by how closely they follow it. Ship 2's route then keeps 25 units.
+- **Ship 1 and 2 routes, rerun with the target line:** ship 1 keeps 31.5 units, ship 2 25 units.
+  With feedback, 94-95% of the copies get through each; without, 13% and 21%.
+- **Testing the feedback against wrong assumptions** (300 fresh copies per row): it held up to
+  camera noise, a misjudged camera delay and ±3% ship physics. A hold-length bias of 15 ms on
+  every touch broke it: 27-58%.
+  - **First fix:** the filter also learns the hold-length bias (the ship drifts the same way after
+    every release), and every later release is pre-corrected by it. The bias cases recovered
+    (60-88%), but a camera delay misjudged by 20 ms then fell to 34-42%. The filter took the delay
+    error for a bias.
+  - **Second fix:** the delay error is a fourth thing the filter estimates. It shows up in
+    proportion to the ship's speed at that moment, which a bias does not, so the two separate.
+  - Results with both: in the table below.
+
+| condition (300 copies) | ship 1 | ship 2 |
+|---|---|---|
+| as planned | 95% (no feedback 12%) | 96% (18%) |
+| camera noise sd 1 or 4 units | 95% | 96-97% |
+| camera delay misjudged by ±20 ms | 91-95% | 94% |
+| ship physics 3% faster / slower | 93-95% | 95-96% |
+| hold lengths 15 ms long | 89% | 91% |
+| hold lengths 15 ms short | 58% | 84% |
+| touch jitter sd 10 ms | 74% | 75% |
+
+- The camera's own noise, measured from the Dec 21 recordings of Stereo Madness's last ship
+  section: 0.5-0.6 px (about 1 level unit). The simulation assumed 2 units.
+
+### The feedback built into autoplay.py (20:45-21:40)
+- **One filter class for both:** `shipfb.ShipFilter` holds the filter and the controller and runs
+  on any number of copies. The simulation now calls it, and gives exactly the old results (same
+  surviving copies, same shifts to the microsecond, in both ship sections under three
+  conditions). `autoplay.py` runs the same class on the one real ship.
+- **autoplay.py, new options:** `--ship-feedback` turns the steering on (the key must carry
+  `ship_feedback`, as `answer_key/jumper.json` does). `--fb-dry-run` computes and logs every
+  correction but sends the touches unshifted, for a safe first run. `--icon white|green` says
+  which colour the camera looks for.
+  - The scheduler can now move one touch that has not been sent yet (`Scheduler.adjust`).
+  - Live timing skips ship touches.
+- **The camera side, in `shipfb.py`:**
+  - The ship is the blob of icon colour in its columns (85-118 of the straightened picture)
+    nearest to where the filter expects it.
+  - Heights come from the corridor's dark floor and ceiling bands. On the Dec 21 frames, blocks
+    at y 270-300 start at row ~20 and floor blocks end at row ~188: about 1.8 units per pixel.
+  - Fitting camera rows to the model's path instead did not work: the fits disagreed (rms 6-18
+    px), because the real flights drift from the model and each run used a different key.
+- **Tested without camera or arm** (`tests/test_ship_feedback_live.py`, real time):
+  - The real scheduler sends one section's touches to a fake tapper, a simulated ship flies from
+    the times they went out, and a fake camera shows its height 0.24 s late, 30 times a second.
+  - My first version of the test paired every press with the wrong release: the scheduler lifts
+    the finger once when a schedule starts, and the test counted it. Fixed in the test.
+  - With 6 ms of touch noise: ship 1 open loop 2 of 3, with feedback 3 of 3; ship 2 3 of 3
+    both ways. Mean corrections 8-12 ms; touches went out within 1-11 ms of their times.
+- **The route choice, made stricter:** the repo's first `solve` chose ship 1's route from 4
+  candidates scored on one set of noisy copies. It scored 89% there but 70% on fresh noise. Now
+  10 candidates are scored on two independent sets, and the worse score counts.
+
+### On the iPad (20:00-22:30)
+- **Setup.** Screen re-saved (the iPad had moved 1.5 cm). Tap re-aimed at (0.81, 0.88), first
+  touch 0.1 cm from the ring. Gripper squeeze lowered 40 → 15 units after the motor reached 62 °C
+  (the run's heat check stopped it at its 62 °C limit; it fell to 39-46 °C).
+- **Touch depth.** Felix suggested lighter touches. 0.3 cm past first touch was tried on the test
+  page and suited quick taps but not the ship's long holds, so the press stayed at 0.6 cm.
+- **The clock.** The start read from the scrolling "ATTEMPT" text (tuned on Stereo Madness) runs
+  behind the game in Jumper:
+  - A no-press run showed it first. The cube hit the first pillar 40-80 ms "early", partly
+    because the real game also kills on wall contact sooner than my model does.
+  - Run 1 (offset 0.255) died at press 8 in 5 of 9 attempts: late presses.
+  - A **geometry clock** settles it: the true game time comes from where known block edges sit
+    on screen relative to the player's fixed column. The game runs 30-60 ms ahead at 1-2 s and
+    gains about 2-3 ms per second of level.
+  - `autoplay.py --geo-clock` now corrects the clock live from the edges in the top band (3 s of
+    edges, at least 60 matches, steps of 5 ms or more, kept within +20..+120 ms).
+- **Held presses (Felix's suggestion).** While the button is held, the game jumps again the
+  moment the cube lands, so only the first jump of a held press depends on the arm.
+  - `CubeGraphH` adds presses held through 1-3 landings, released mid-flight.
+  - Cube 1 went from 35 taps to 25-26 presses. The upside-down stretch that killed run 2 (presses
+    18-19, deaths at 11.9-12.5 s) became one held press, and those deaths stopped.
+- **A rule I tested and dropped.** At press 20 the cube seemed to roll off a small block early.
+  As a test, the cube was allowed to land and stand only while its centre is within N units of a
+  block. Cube 1 is impossible at N = 0, and cube 2 at every N below the whole box. So the game
+  uses the whole box, and the early roll-off was the clock.
+- **Progress, median death per run:**
+
+  | run | median death | what changed |
+  |---|---|---|
+  | 1 | 6 s | — |
+  | 2 | 12 s | clock correction |
+  | 3-4 | 17-19 s | held presses |
+  | 5-8 | 24-26 s | live clock |
+
+  From run 5 on, cube 1 is cleared almost every time (8 of 9, 5 of 5); the best attempt of
+  runs 1-8 reached 27.3 s.
+- **Ship 1 on the iPad:**
+  - Open loop, and with the first steering: every attempt died at the first funnel (about 24 s).
+  - The ship came out of the portal 26-36 units above the plan in all 24 recorded flights
+    (median +32). The steering took that for a hold-length bias and made it worse.
+  - Fitting the first 0.4 s of each flight gives the ship's effective entry: y 196.5, vy -4.4.
+    The plan had 133 and -3.3. The ship's physics, given the touches actually sent, fit well
+    (about 2 units rms over 0.4 s; 11-15 units over 2 s).
+  - Ship 1 was re-planned from the measured entry. The steering got a 0.5 s warm-up (it learns
+    only position and speed at first) and ±25 ms of range. In the simulation, with entries as
+    scattered as on the iPad, that is 81-85% instead of 57%.
+  - Run 8: the ship now enters on the plan (within 3-6 units). 7 of 9 attempts got through the
+    first funnel and the yellow gravity portal at 24.2 s, and all 7 died 0.6-3 s later, upside
+    down (24.9-27.3 s). The other 2 died at the portal.
+- **The blind spot.** At the yellow portal (x 7561) the background turns pure green, and the
+  camera loses Felix's green ship: "not found" from 24.27 s on. A detector for a white icon was
+  checked on the same frames (the background never shows as white, only thin outlines and the
+  floor and ceiling spike rows), and the tracker now uses the ship's front columns (100-118),
+  because the trail runs back through 85-100.
+
+### Upside down (22:30-23:30)
+Felix, watching run 8: "when it reverses just make sure you compute the reverse". He was right
+on both counts below.
+- **The flip bug.** The steering's list of gravity flips held every physics step the player spends
+  inside a portal, about 43 per portal, and it halved its estimate of the ship's drift rate at
+  each one. So at every flip the estimate was wiped out, and the filter became sure of it.
+  - Fix: one flip per portal that changes gravity, found along the planned path (`gdship.flip_steps`).
+  - The directions of the corrections after a flip were checked one by one and were right. A
+    later press pushes the ship up the right way up, and down upside down.
+  - In the simulation, with the camera seeing the ship throughout, ship 1 went from 81-85% to 91-92%.
+- **The learned hold offset.** It is now kept within what the releases can make up (it had
+  reached 62 ms against a 30 ms limit). While the camera was blind, the part it could not make
+  up drove the steering's prediction 135 units off.
+- **Blind is not enough.** The simulation, blind on the green stretches as on the iPad: 47%.
+  - Run 9 (the fixes, still blind): deaths at 26.3, 25.8, 26.7, 26.7, 26.1, 24.2, 24.2, 26.7 and
+    27.0 s. So 7 of 9 got past the portal and all 7 died in the green upside-down stretch.
+- **Seeing a green ship on green.** On the pure-green background the ship and its trail are
+  brighter (V +30-45) and less saturated (S -40-70) than the background around them.
+  `shipfb.find_ship_row_contrast` uses that. It works out what the background looks like and
+  looks for what stands out:
+  - Per column, the background is the median over the corridor's rows (the ship covers about
+    12 of 168).
+  - Horizontal lines of the background are removed using the same rows further right.
+  - Very dark pixels (block interiors) and white ones (block outlines) are left out.
+  - Any sighting inside a block or spike is rejected. The ship is never inside one, and the
+    level's geometry at the player's x is stored in the key, 60 times a second.
+  - Checked on the recorded frames of runs 8-9: smooth tracks through the green stretch in 10
+    of 14 attempts. Before the geometry check it sometimes locked onto the floor or ceiling spikes.
+- **What the camera then showed.** After the first hold upside down, the ship climbs away from
+  the plan, about 100 units in 1.5 s, until it reaches the ceiling blocks. The model, re-flown
+  with the touches exactly as sent, does not follow it (20 units rms). Fitting when each touch
+  took effect, upside down the ship responds to holds less than the model (as if each lasted about
+  12 ms less), while the right way up it had responded more. So an offset learned before a flip
+  is wrong after it. The steering now learns it again at each flip, and its limit went from 30
+  to 45 ms.
+![How far each attempt got, by run](docs/media/jumper_22dec_progress.png)
+
+- **Run 10, the first with the camera seeing the ship everywhere.** Deaths at 32.4, **52.2**, 27.5,
+  25.2, 27.8, 26.7, 25.9, 26.9 and 26.7 s.
+  - Attempt 2 cleared ship 1, both upside-down stretches included, and died at 52.2 s, near the
+    end of cube 2: the furthest yet.
+  - Attempt 1 reached the end of ship 1 (32.4 s).
+- **The model's ship.** The ship physics was compared with all 73 tracked stretches between
+  flips (runs 5-10, touches as sent, each stretch's starting height and speed fitted).
+  - A lift (the push while holding) of about 0.9 times OpenGD's fits best where there is the
+    most data (51 stretches before the first flip): 16 units rms instead of 21. The upside-down
+    stretches improve with anything from 0.7 to 0.9.
+  - In the simulation, a game whose lift is 15% weaker than the model's halves the success of
+    the current plan with steering (89% to about 55%).
+  - The level after cube 1 is being re-planned with a lift of 0.9.
+  - Tested and not the problem: the route itself. Under a harder noise setting, the 20 best
+    candidate routes all score about the same.
+
+### Into the portals, and the level complete (23 Dec, 00:00-00:42)
+- **What still failed after run 10: the blue portal.** At the end of the first upside-down stretch
+  (26.9 s), a blue portal turns gravity back. Its opening only catches the ship while the ship's
+  centre is between heights 98 and 204.
+  - In the attempts that died there, the camera had the ship at 200-236 just before the portal: it
+    flew over it.
+  - Felix, watching: "that last part you need to hold for it to go inside the portal". Upside
+    down, holding pushes the ship down.
+  - The same holds for all four portals of ship 1. Run 10's first ship-1 clear died right at the
+    last one (32.4 s).
+- **Three changes:**
+  1. Every route now crosses each portal in the lower part of its opening. The planner flies a copy
+     of the level with invisible walls that keep the ship's centre in the lowest 45 units of each
+     opening, so the real ship's upward drift has room.
+  2. The touch that holds through the blue portal is pressed upside down and released right way
+     up. A later press and a later release then both push the ship up, and a sanity check took
+     that for an error and switched the steering off for that touch. In runs 13-14's logs its
+     press stayed on schedule with the ship 66-92 units too high. Fixed: such a touch keeps both
+     its sensitivities.
+  3. The last touch before each portal may now start up to 250 ms early, as little as 50 ms after
+     the previous release. The two touches then merge into one long hold into the portal, which is
+     Felix's "you have to hold at the end". Its release may move up to 100 ms, but never past the
+     portal by more than 30 ms.
+  - In a simulated game that drifts upward as the real one does, ship 1 now survives 91% (51-52%
+    under a harder noise setting), against 79-85% (24-37%) before the second and third changes.
+- **Run 13 (first change only):** attempt 9 reached 56.2 s. It cleared ship 1 and cube 2, and died
+  early in ship 2.
+- **Run 14 (all three): attempt 5 completed Jumper** (23 Dec, 00:42; `runs/autoplay/20261223_003850`).
+  The arm played all five sections on its own: cube 1, ship 1 with its four gravity portals,
+  cube 2, ship 2, cube 3.
+- **A correction.** The lift refit of 22:30 (the push while holding at 0.9 of OpenGD's) was wrong
+  the right way up. With keys planned that way (runs 11, 13, 14), the ship climbed 75-115 units
+  above the plan before the first flip. With the original lift (runs 10, 12) it stayed within
+  15-30. The completing attempt got through in spite of that. The steering pulled it back after
+  the flip, as it did for run 13's attempt 9. The next key keeps the three portal changes with the
+  original lift.
+- **Also tonight:**
+  - Run 11 was spoiled by the iPad. After its screen went black and the game was restarted, the
+    game's timing jumped by up to 90 ms between attempts, and cube 1 failed 3 times in 9. Run 12,
+    after a rest, was back to normal.
+  - Started in the background from a script, `autoplay.py` does not get Ctrl-C: stop it with
+    SIGTERM. A completed level ends it by itself, and its recording is closed properly.
+
+### Where Jumper stands (23 Dec, 00:45)
+- **Completed once on the iPad:** run 14, attempt 5, with `answer_key/jumper.json` (key v5.1, 115
+  presses, also saved as `answer_key/jumper_v5_1.json`). Earlier keys are kept as `jumper_v3.json`
+  (run 10's) and `jumper_v4.json`.
+- **What the rig runs:** the live game clock (`--geo-clock`), held presses in the cube sections,
+  and camera steering in the ship sections. The tracker uses colour on blue and red backgrounds
+  and contrast on green ones, and the steering re-learns its hold offset at each flip and may hold
+  the ship into each portal.
+- **Next:** a key with tonight's portal changes and the original ship lift (the 0.9 refit made the
+  ship climb before the first flip), then repeated runs to see how often a whole attempt gets
+  through.
 
 ## Not yet verified
 - What the Pencil does after a few idle minutes (it may sleep and miss or delay the first touch).

@@ -1,8 +1,9 @@
 # SO-101 plays Geometry Dash
 
-A low-cost SO-101 robot arm plays Geometry Dash's first level (Stereo Madness) on a real iPad. It
-has a camera for eyes and a stylus for a finger. There are no hacks into the game or the iPad, and
-no human input while it plays. **On 21 Dec 2026 at 17:31 it completed the level by itself.**
+A low-cost SO-101 robot arm plays Geometry Dash on a real iPad. It has a camera for eyes and a
+stylus for a finger. There are no hacks into the game or the iPad, and no human input while it
+plays. **On 21 Dec 2026 at 17:31 it completed the first level, Stereo Madness, by itself; on
+23 Dec at 00:42 it completed level 7, [Jumper](#level-7-jumper-23-dec-2026).**
 
 [![the arm completes the level](docs/img/gif/level_complete_end.gif)](docs/media/26_level_complete.mp4)
 
@@ -12,6 +13,37 @@ screen. Left: the iPad's screen as the robot's camera sees it; right: its scene 
 **▶ [Level complete, the whole run](docs/media/26_level_complete.mp4)** (92 s) ·
 **▶ [Highlight reel](docs/media/phone/highlight_reel.mp4)**, filmed on a phone (37 s). The videos
 download when clicked: GitHub doesn't play videos stored in a repository.
+
+## Level 7: Jumper (23 Dec 2026)
+
+[![the arm completes Jumper](docs/img/gif/jumper_complete_end.gif)](docs/media/jumper_level_complete.mp4)
+
+*The end of the arm's first complete run of Jumper, 23 Dec 2026 at 00:42, ending on the game's
+"Level Complete" screen.* **▶ [The whole run](docs/media/jumper_level_complete.mp4)** (94 s)
+
+Jumper adds gravity portals that turn the player upside down, jump pads and orbs, and two long
+ship flights through narrow gaps. Stereo Madness could be played from a fixed list of press
+times. Jumper's ship flights could not: in simulation, a flight played blind survives about 15% of
+the time. What is new:
+
+- **The arm watches the ship and steers it.** The scene camera finds the ship 30 times a second,
+  and a small Kalman filter estimates how far it is from its planned path and how fast that gap is
+  changing. Just before each press and release is sent, it is moved by a few to a few tens of
+  milliseconds to bring the ship back.
+- **Holding instead of tapping** in the cube sections (Felix's idea): while the button is held,
+  the cube jumps again the moment it lands.
+- **A live clock.** The timing corrects itself during play from where known block edges appear on
+  screen.
+- **Through the reverse.** Where gravity flips, the background turns the same green as the ship,
+  so there the camera finds it by contrast instead of colour. Every portal is crossed in the lower
+  part of its opening, and the last touch before a portal can stretch into one long hold that
+  carries the ship in (Felix's other idea: "you need to hold for it to go inside the portal").
+
+Every attempt from the first evening, by run, until the level was complete:
+
+![Jumper progress](docs/media/jumper_22dec_progress.png)
+
+The whole story, failures included: [NOTEBOOK.md](NOTEBOOK.md), "22 Dec 2026: Jumper".
 
 ## How it works, in one map
 
@@ -134,7 +166,7 @@ Everything from this folder after `source ~/so101/config.sh` (which sets `$PY`).
    screen".
 2. **Screen calibration:** `$PY rig_check.py --save`. The page shows five ArUco tags; corners to
    ~0.5 px; it reports how far the iPad moved since the last save.
-3. **Stylus:** `$PY arm.py release`, put it in, `$PY arm.py grip`, `$PY arm.py squeeze 40`.
+3. **Stylus:** `$PY arm.py release`, put it in, `$PY arm.py grip`, `$PY arm.py squeeze 15`.
 4. **Touch height and aim:** `$PY tap_setup.py --pitch 85 --probe`, then `$PY tap_setup.py --pitch 85
    [--u U --v V]` (aims at the ring, saves hover and press poses).
 5. **Tap check:** `$PY tap_test.py --n 20 --hold 0.15 --hover 1.8 --press 0.6 --press-ms 80
