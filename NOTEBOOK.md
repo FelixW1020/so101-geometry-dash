@@ -985,8 +985,24 @@ on both counts below.
   - Started in the background from a script, `autoplay.py` does not get Ctrl-C: stop it with
     SIGTERM. A completed level ends it by itself, and its recording is closed properly.
 
+### Again (23 Dec, 00:45-01:00)
+- **Run 15** crashed in its fifth attempt. This was not tonight's code. After the replay reset
+  the game's attempt counter to fewer digits, the start detector logged where the word "ATTEMPT"
+  now waits, and the log writer refused the numpy number. The log writer now accepts numpy numbers.
+- **Run 16, attempt 2 completed Jumper again** (the second completion). The automatic check
+  missed it by 0.2 s: it needs 95.3 s without a restart, and the level was replayed at 95.1 s.
+  The camera log shows the ship tracked through both ship sections and the live clock matching
+  the level until 87.6 s.
+- **Run 17** (16 attempts): two attempts died at exactly the same moment in ship 2 (59.57 and
+  59.58 s). In both the ship climbed to about 45 units above the plan and met the spike under the
+  block at height 222, with the steering at its limits. This is the same climb as before ship 1's
+  first flip, so it comes from the 0.9 lift again.
+  - All the evidence now fits one picture: full lift the right way up, weaker upside down. The
+    simulators take a separate lift for upside down (`Physics(ship_lift_flip=...)`), and a key
+    with 1.0 the right way up and 0.85 upside down is next.
+
 ### Where Jumper stands (23 Dec, 00:45)
-- **Completed once on the iPad:** run 14, attempt 5, with `answer_key/jumper.json` (key v5.1, 115
+- **Completed twice on the iPad:** run 14, attempt 5, and run 16, attempt 2, with `answer_key/jumper.json` (key v5.1, 115
   presses, also saved as `answer_key/jumper_v5_1.json`). Earlier keys are kept as `jumper_v3.json`
   (run 10's) and `jumper_v4.json`.
 - **What the rig runs:** the live game clock (`--geo-clock`), held presses in the cube sections,
