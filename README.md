@@ -3,13 +3,23 @@
 A low-cost SO-101 robot arm plays Geometry Dash on a real iPad. A camera is its eyes and a stylus is
 its finger. Nothing is read out of the game or the iPad, and nobody touches anything while it plays.
 
+| Jumper: the finish | Jumper: into the second ship flight |
+|---|---|
+| [![the arm finishes Jumper and the game shows Level Complete](docs/img/gif/j1.gif)](docs/media/phone/j1_jumper_level_complete.mp4) | [![the arm steers the ship in Jumper](docs/img/gif/j2.gif)](docs/media/phone/j2_jumper_second_completion_71s.mp4) |
+| **The first completion**, 23 Dec 2026, 00:42. ▶ [Clip](docs/media/phone/j1_jumper_level_complete.mp4) (6 s) | **The second completion**, 00:50. ▶ [From just before the first ship flight to the end of the level](docs/media/phone/j2_jumper_second_completion_71s.mp4) (71 s) |
+
+*Filmed on a phone and turned so that the game reads the right way up, which puts the arm at the
+bottom.*
+
+Both levels, as the robot's own camera saw them:
+
 | Level 1: Stereo Madness | Level 7: Jumper |
 |---|---|
 | [![the arm completes Stereo Madness](docs/img/gif/level_complete_end.gif)](docs/media/26_level_complete.mp4) | [![the arm completes Jumper](docs/img/gif/jumper_complete_end.gif)](docs/media/jumper_level_complete.mp4) |
 | **Completed 21 Dec 2026, 17:31.** ▶ [The whole run](docs/media/26_level_complete.mp4) (92 s) | **Completed 23 Dec 2026, 00:42**, and again at 00:50. ▶ [The whole run](docs/media/jumper_level_complete.mp4) (94 s) |
 | 95 taps and holds, computed in advance and timed from the camera. | The same idea, plus the camera steering the ship while it flies. |
 
-*Each preview shows the last seconds of the completing run, ending on the game's own "Level
+*These two previews show the last seconds of the completing run, ending on the game's own "Level
 Complete" screen. The videos download when clicked: GitHub doesn't play videos stored in a
 repository.*
 
@@ -139,8 +149,10 @@ time.
   of its opening, and the last touch before a portal can stretch into one long hold that carries
   the ship in (Felix's other idea: "you need to hold for it to go inside the portal").
 
-**Watch it:** ▶ [the completing run](docs/media/jumper_level_complete.mp4) (94 s), from the robot's
-camera. The whole story, failures included, is in the [notebook](NOTEBOOK.md) ("22 Dec 2026:
+**Watch it:** filmed on a phone, ▶ [the finish of the first completion](docs/media/phone/j1_jumper_level_complete.mp4)
+(6 s) and ▶ [71 s of the second](docs/media/phone/j2_jumper_second_completion_71s.mp4), to the end of
+the level; from the robot's camera, ▶ [the completing run](docs/media/jumper_level_complete.mp4)
+(94 s). The whole story, failures included, is in the [notebook](NOTEBOOK.md) ("22 Dec 2026:
 Jumper").
 
 ## Hardware and safety

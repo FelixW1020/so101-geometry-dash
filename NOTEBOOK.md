@@ -20,6 +20,11 @@ picture or clip from the cameras where one helps. Beliefs not yet checked go in 
   - First evening's runs in the chart below; the details, failures included, in
     "22 Dec 2026: Jumper" below.
   - The key: `answer_key/jumper.json` (115 presses).
+  - Phone clips: [the finish](docs/media/phone/j1_jumper_level_complete.mp4) of the first completion
+    and [71 s of the second](docs/media/phone/j2_jumper_second_completion_71s.mp4). Both were HDR:
+    macOS `avconvert` (Preset1920x1080) turned them into standard colour, because ffmpeg here has
+    no `zscale` and its direct conversion came out washed out. Then cropped, turned 180 degrees,
+    the postal box's barcode blurred, sound and metadata removed.
 
   ![Jumper progress](docs/media/jumper_22dec_progress.png)
 
